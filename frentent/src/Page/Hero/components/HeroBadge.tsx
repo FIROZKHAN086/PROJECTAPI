@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { fadeIn } from "@/src/Page/Hero/lib/variants";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/src/Components/DynamicIcons";
 
 export default function HeroBadge() {
   return (

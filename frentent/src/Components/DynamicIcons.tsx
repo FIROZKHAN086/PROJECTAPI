@@ -128,12 +128,20 @@ export const X = createIcon("X");
 export const XCircle = createIcon("XCircle");
 export const XIcon = createIcon("XIcon");
 export const Zap = createIcon("Zap");
-export const ZapOff = createIcon("ZapOff");
-export const ZoomIn = createIcon("ZoomIn");
-export const GitBranchIcon = createIcon("GitBranchIcon");
-export const Clock = createIcon("Clock");
 export const Mail = createIcon("Mail");
+export const Video = createIcon("Video");
+export const Book = createIcon("Book");
+export const Clock = createIcon("Clock");
+export const Phone = createIcon("Phone");
 export const Radio = createIcon("Radio");
 export const UploadCloud = createIcon("UploadCloud");
+export const Table = createIcon("Table");
+export const Grid = createIcon("Grid");
+export const GitBranchIcon = createIcon("GitBranchIcon");
+export const CircleQuestionMark = createIcon("CircleQuestionMark");
+
+export * from "lucide-react";
+
+
 
 

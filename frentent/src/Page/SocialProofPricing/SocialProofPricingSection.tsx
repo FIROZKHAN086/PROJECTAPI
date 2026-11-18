@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {GraduationCap,Briefcase,GitBranch,Building2, Sparkles, Check, ArrowRight } from "../../Components/DynamicIcons"
-import { StaggerGrid, ScrollReveal, ScaleIn, GlowCard } from "@/src/lib/animations";
+import { GraduationCap, Briefcase, GitBranch, Building2, Sparkles, Check, ArrowRight } from "@/src/Components/DynamicIcons";
+import { StaggerGrid, ScrollReveal, GlowCard, ScaleIn } from "@/src/lib/animations";
+import { useRouter } from "next/navigation";
 
 import PricingHeader from "./components/PricingHeader";
 import PersonaCard from "./components/PersonaCard";

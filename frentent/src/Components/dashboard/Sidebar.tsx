@@ -15,7 +15,7 @@ import {
   FileSearch,
   LifeBuoy,
   Sparkles,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import {
   Sidebar,
   SidebarContent,
@@ -39,7 +39,7 @@ interface SidebarProps {
 
 interface NavItem {
   label: string;
-  icon: React.ElementType;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   path: string;
 }
 

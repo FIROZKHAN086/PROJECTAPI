@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { X, AlertCircle, FileX, RefreshCw } from "lucide-react";
+import { X, AlertCircle, FileX, RefreshCw } from "@/src/Components/DynamicIcons";
 import {
   staggerContainer,
   riseIn,

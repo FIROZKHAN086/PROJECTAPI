@@ -9,7 +9,7 @@ import {
   RefreshCw,
   PlusCircle,
   Zap,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import {
   ScrollReveal,
   StaggerGrid,

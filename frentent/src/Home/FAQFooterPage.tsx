@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   BookOpen,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { ScrollReveal } from "@/src/lib/animations";
 import { useRouter } from "next/navigation";
 

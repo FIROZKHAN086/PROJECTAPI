@@ -13,8 +13,8 @@ import {
   Tag,
   Sparkles,
   Star,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+} from "@/src/Components/DynamicIcons";
+import type { LucideIcon } from "@/src/Components/DynamicIcons";
 import { useProjects } from "@/src/hooks/useProjects";
 import { toast } from "@/src/lib/toastSlice";
 import {

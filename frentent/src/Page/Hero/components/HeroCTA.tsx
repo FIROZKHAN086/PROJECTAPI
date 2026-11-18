@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import gsap from "gsap";
 import { fadeIn, EASE_OUT } from "@/src/Page/Hero/lib/variants";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, ShieldCheck, Zap } from "@/src/Components/DynamicIcons";
 
 export default function HeroCTA() {
   const router = useRouter();

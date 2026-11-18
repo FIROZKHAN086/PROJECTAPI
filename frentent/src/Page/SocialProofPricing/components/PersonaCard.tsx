@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { GlowCard, StaggerItem, TextReveal } from "@/src/lib/animations";
-import { LucideIcon } from "lucide-react";
+import { LucideIcon } from "@/src/Components/DynamicIcons";
 
 interface PersonaProps {
   persona: {

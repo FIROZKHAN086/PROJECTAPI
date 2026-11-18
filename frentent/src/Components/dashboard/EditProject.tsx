@@ -1,9 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, ExternalLink, FileText, FolderOpen, GitBranch, ImageIcon, Layers, Pencil, Save, Sparkles, Star, Tag, UploadCloud, X, Zap } from "@/src/Components/DynamicIcons";
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Pencil,
+  Save,
+  Trash2,
+  FolderOpen,
+  Image as ImageIcon,
+  Tag,
+  ExternalLink,
+  GitBranch,
+  Star,
+  X,
+  Loader2,
+  AlertTriangle,
+  Layers,
+  Sparkles,
+  UploadCloud,
+  FileText,
+} from "@/src/Components/DynamicIcons";
 import {
   useProjects,
   useUpdateProject,
@@ -56,6 +73,7 @@ export default function EditProject() {
   useEffect(() => {
     if (!selectedProjectId && projects.length > 0) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedProjectId(preselectedId || projects[0].ProjectID);
     }
   }, [projects, selectedProjectId, preselectedId]);
@@ -64,39 +82,42 @@ export default function EditProject() {
     (p) => p.ProjectID === selectedProjectId
   );
 
-  const [previousProject, setPreviousProject] = useState<typeof selectedProject>(undefined);
-  if (selectedProject !== previousProject) {
-    setPreviousProject(selectedProject);
-    if (selectedProject) {
-      setTitle(selectedProject.title || "");
-      setDescription(selectedProject.description || "");
-      setTech(selectedProject.tech?.join(", ") || "");
-      setLiveDemo(selectedProject.liveDemo || "");
-      setGithub(selectedProject.github || "");
-      setCategory(selectedProject.category || "Web Application");
-      setFeatured(Boolean(selectedProject.featured));
-      setImagePreviewUrl(selectedProject.image || null);
-      setImageFile(null);
+  const [previousSelectedProject, setPreviousSelectedProject] =
+    useState<typeof selectedProject>(selectedProject);
 
-      if (
-        selectedProject.customFields &&
-        typeof selectedProject.customFields === "object"
-      ) {
-        const converted: Record<string, string> = {};
-        for (const [k, v] of Object.entries(selectedProject.customFields)) {
-          converted[k] = String(v);
-        }
-        setCustomFields(converted);
-      } else {
-        setCustomFields({});
+  if (selectedProject && selectedProject !== previousSelectedProject) {
+    setPreviousSelectedProject(selectedProject);
+    setTitle(selectedProject.title || "");
+    setDescription(selectedProject.description || "");
+    setTech(selectedProject.tech?.join(", ") || "");
+    setLiveDemo(selectedProject.liveDemo || "");
+    setGithub(selectedProject.github || "");
+    setCategory(selectedProject.category || "Web Application");
+    setFeatured(Boolean(selectedProject.featured));
+    setImagePreviewUrl(selectedProject.image || null);
+    setImageFile(null);
+
+    if (
+      selectedProject.customFields &&
+      typeof selectedProject.customFields === "object"
+    ) {
+      const converted: Record<string, string> = {};
+      for (const [k, v] of Object.entries(selectedProject.customFields)) {
+        converted[k] = String(v);
       }
+      setCustomFields(converted);
+    } else {
+      setCustomFields({});
     }
   }
 
   useEffect(() => {
-    if (!imagePreviewUrl?.startsWith("blob:")) return;
-    return () => URL.revokeObjectURL(imagePreviewUrl);
-  }, [imagePreviewUrl]);
+    if (!imageFile) return;
+    const objectUrl = URL.createObjectURL(imageFile);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setImagePreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [imageFile]);
 
   const handleAddCustomField = () => {
     if (!customKey.trim() || !customVal.trim()) return;

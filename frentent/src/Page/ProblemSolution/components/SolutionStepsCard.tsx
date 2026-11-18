@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { PlusCircle, Zap, RefreshCw, CheckCircle2, Sparkles } from "lucide-react";
+import { PlusCircle, Zap, RefreshCw, CheckCircle2, Sparkles } from "@/src/Components/DynamicIcons";
 import {
   staggerContainer,
   riseIn,

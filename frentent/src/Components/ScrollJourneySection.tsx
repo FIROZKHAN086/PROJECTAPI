@@ -7,19 +7,14 @@ import {
   Globe2,
   Image as ImageIcon,
   Code2,
-  Zap,
   CheckCircle2,
   Copy,
   Check,
   ChevronRight,
   ChevronLeft,
   Sparkles,
-  Layers,
-  Cpu,
-  ArrowUpRight,
-  ShieldCheck,
   Activity,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import Lenis from "lenis";
 
 interface JourneyStation {
