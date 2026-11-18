@@ -13,7 +13,7 @@ import {
   Globe2,
   ShieldCheck,
   CheckCircle2,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { visualEntrance } from "@/src/Page/Hero/lib/variants";
 
 const CODE_DATA: Record<string, string> = {

@@ -12,18 +12,13 @@ import {
   ExternalLink,
   GitBranch,
   Star,
-  Plus,
   Trash2,
   Send,
-  Eye,
-  Code2,
   Sparkles,
-  ShieldCheck,
-  CheckCircle2,
   UploadCloud,
   X,
   Layers,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { useCreateProject } from "@/src/hooks/useProjects";
 import { toast } from "@/src/lib/toastSlice";
 import { GlowCard } from "@/src/Components/dashboard/ui";

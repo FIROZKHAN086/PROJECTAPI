@@ -11,7 +11,7 @@ import {
   MessageCircle,
   LifeBuoy,
   Headset,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { SubmitTicketDialog } from "./SubmitTicketDialog";
 import { SupportHeader } from "./SupportHeader";
 import { Reveal } from "@/src/Components/dashboard/ui";

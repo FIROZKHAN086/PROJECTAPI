@@ -12,7 +12,7 @@ import AppSidebar from "@/src/Components/dashboard/Sidebar";
 import { useAppSelector } from "@/src/lib/hooks";
 import { Aurora } from "@/src/Components/dashboard/ui";
 import { pageVariants, SECTIONS } from "./page";
-import { Activity, ChevronRight, Radar } from "lucide-react";
+import { Activity, ChevronRight, Radar } from "@/src/Components/DynamicIcons";
 
 export function DashboardContent() {
   const searchParams = useSearchParams();

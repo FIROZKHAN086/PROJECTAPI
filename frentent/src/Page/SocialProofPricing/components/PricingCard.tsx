@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "@/src/Components/DynamicIcons";
 import { Button } from "@/components/ui/button";
 import { GlowCard, ScaleIn, TextReveal } from "@/src/lib/animations";
 

@@ -167,19 +167,19 @@ export default function ScrollHUD() {
     <>
       {/* ─── Top Scrub Progress Bar ────────────────────────────────────────── */}
       <div
-        className="fixed top-0 left-0 right-0 z-[100] h-[3px] bg-[#11120D]/60 backdrop-blur-xs pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-100 h-0.75 bg-[#11120D]/60 backdrop-blur-xs pointer-events-none"
         aria-hidden="true"
       >
         <motion.div
           style={{ scaleX }}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#4ADE80] via-[#FFFBF4] to-[#4ADE80] shadow-[0_0_12px_rgba(74,222,128,0.7)]"
+          className="h-full w-full origin-left bg-linear-to-r from-[#4ADE80] via-[#FFFBF4] to-[#4ADE80] shadow-[0_0_12px_rgba(74,222,128,0.7)]"
         />
       </div>
 
       {/* ─── Ambient Particle Canvas ───────────────────────────────────────── */}
       <canvas
         ref={canvasRef}
-        className="fixed inset-0 pointer-events-none z-[1] opacity-75"
+        className="fixed inset-0 pointer-events-none z-1 opacity-75"
         aria-hidden="true"
       />
 

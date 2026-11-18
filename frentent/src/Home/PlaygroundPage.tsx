@@ -19,7 +19,7 @@ import {
   ArrowRight,
   RefreshCw,
   Sliders,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { ScrollReveal, StaggerGrid, StaggerItem, GlowCard } from "@/src/lib/animations";
 
 const TEMPLATES = [

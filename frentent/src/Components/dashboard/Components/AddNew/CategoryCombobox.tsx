@@ -14,7 +14,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { Check, ChevronsUpDown, Tag } from "@/src/Components/DynamicIcons";
+import { Tag, ChevronsUpDown, Check } from "@/src/Components/DynamicIcons";
 import { categoryOptions } from "../data";
 
 export const CategoryCombobox = ({

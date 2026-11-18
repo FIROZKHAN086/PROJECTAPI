@@ -8,7 +8,7 @@ import {
   Clock,
   MessageCircle,
   Shield,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 
 export function SupportHeader({
   onCreateClick,

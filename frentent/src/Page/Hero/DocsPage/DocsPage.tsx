@@ -13,7 +13,7 @@ import {
   Copy,
   Lock,
   Terminal,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 
 import { ScrollReveal, StaggerGrid, StaggerItem } from "@/src/lib/animations";
 import {

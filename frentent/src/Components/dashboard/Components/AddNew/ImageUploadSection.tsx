@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 
-import { ImageIcon } from "lucide-react";
+import { ImageIcon } from "@/src/Components/DynamicIcons";
 
 import { Check, Upload, ImagePlus, Trash2, RefreshCw } from "@/src/Components/DynamicIcons";
 

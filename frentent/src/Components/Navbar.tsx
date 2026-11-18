@@ -31,7 +31,7 @@ import {
   Info,
   Home,
   LifeBuoy,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import {
   Sheet,
   SheetTrigger,
@@ -85,10 +85,6 @@ const Navbar = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-
-  useScroll();
-
 
   // Motion values for floating elements
   const mouseX = useMotionValue(0);
@@ -274,7 +270,7 @@ const Navbar = () => {
             : "py-5 bg-transparent border-white/5"
         }`}
       >
-        <div className="max-w-285 mx-auto px-6 flex items-center justify-between relative">
+        <div className="max-w-285 mx-auto px-4 sm:px-6 flex items-center justify-between relative w-full">
           {/* Logo Section with Enhanced Animation */}
           <motion.div
             variants={childVariants}
@@ -423,7 +419,7 @@ const Navbar = () => {
               );
             })}
 
-            {/* Dropdown trigger with animation */}
+            {/* Dropdown trigger  */}
             <motion.div
               className="relative"
               onHoverStart={() => setActiveDropdown("more")}
@@ -475,7 +471,7 @@ const Navbar = () => {
             </motion.div>
           </motion.nav>
 
-          {/* Right Actions with Enhanced Animation */}
+          {/* Right Actions */}
           <motion.div
             variants={childVariants}
             className="hidden md:flex items-center gap-4"
@@ -659,7 +655,7 @@ const Navbar = () => {
           {/* Mobile Menu Button with Animation */}
           <div className="flex md:hidden items-center">
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger className="flex items-center  justify-center p-2 text-[#D8CFBC] hover:text-[#FFFBF4] rounded-lg bg-[#141414] border border-white/10 hover:border-white/20 transition-all duration-200 cursor-pointer">
+              <SheetTrigger className="flex items-center justify-center p-2 text-[#D8CFBC] hover:text-[#FFFBF4] rounded-lg bg-[#141414] border border-white/10 hover:border-white/20 transition-all duration-200 cursor-pointer">
                 <motion.div
                   animate={isOpen ? { rotate: 90 } : { rotate: 0 }}
                   transition={{ duration: 0.3 }}
@@ -673,7 +669,7 @@ const Navbar = () => {
               </SheetTrigger>
               <SheetContent
                 side="right"
-                className="bg-[#0A0A0A]  border-l border-white/10 p-0 flex flex-col justify-between w-85 text-[#FFFBF4] overflow-hidden"
+                className="bg-[#0A0A0A] border-l border-white/10 p-0 flex flex-col w-full max-w-[340px] sm:w-85 text-[#FFFBF4] overflow-hidden"
               >
                 <SheetHeader className="sr-only">
                   <SheetTitle>Mobile Navigation</SheetTitle>
@@ -682,15 +678,17 @@ const Navbar = () => {
                   </SheetDescription>
                 </SheetHeader>
 
+                
                 <motion.div
-                  className="flex flex-col h-full justify-between p-6"
+                  className="flex flex-col h-full max-h-dvh p-6"
                   initial={{ opacity: 0, x: 50 }}
                   animate={
                     isOpen ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }
                   }
                   transition={{ duration: 0.3, ease: "easeOut" as const }}
                 >
-                  <div className="space-y-8 pt-4">
+                 
+                  <div className="flex-1 overflow-y-auto overscroll-contain min-h-0 pr-1 -mr-1 space-y-8 pt-4">
                     {/* Mobile Header */}
                     <motion.div
                       className="flex items-center justify-between border-b border-white/10 pb-4"
@@ -721,7 +719,7 @@ const Navbar = () => {
                       </motion.div>
                     </motion.div>
 
-                    {/* Mobile Navigation Links with Stagger */}
+                    
                     <motion.nav
                       variants={mobileListVariants}
                       initial="hidden"
@@ -769,7 +767,7 @@ const Navbar = () => {
                         );
                       })}
 
-                      {/* Additional mobile items */}
+                      
                       {dropdownItems.map((item) => {
                         const Icon = item.icon;
                         return (
@@ -792,9 +790,9 @@ const Navbar = () => {
                     </motion.nav>
                   </div>
 
-                  {/* Mobile Bottom Actions */}
+                  
                   <motion.div
-                    className="flex flex-col gap-3 border-t border-white/10 pt-6"
+                    className="flex flex-col gap-3 border-t border-white/10 pt-4 mt-4 shrink-0 pb-[env(safe-area-inset-bottom)]"
                     initial={{ opacity: 0, y: 20 }}
                     animate={
                       isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }

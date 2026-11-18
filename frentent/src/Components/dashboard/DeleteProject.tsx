@@ -21,7 +21,7 @@ import {
   Calendar,
   Shield,
   Loader2,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { useProjects, useDeleteProject } from "@/src/hooks/useProjects";
 import { ApiError } from "@/src/lib/api";
 import { toast } from "@/src/lib/toastSlice";

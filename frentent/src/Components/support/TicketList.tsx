@@ -11,7 +11,7 @@ import {
   CheckCircle,
   AlertCircle,
   Archive,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { useTickets } from "@/src/hooks/useSupport";
 import type { SupportTicket } from "@/src/types/support";
 

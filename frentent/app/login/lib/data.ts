@@ -1,5 +1,5 @@
 import { Shield, Zap, Users, Code } from "@/src/Components/DynamicIcons";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@/src/Components/DynamicIcons";
 
 export interface AuthFeature {
   icon: LucideIcon;

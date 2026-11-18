@@ -20,7 +20,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon } from "@/src/Components/DynamicIcons";
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {
   return (
