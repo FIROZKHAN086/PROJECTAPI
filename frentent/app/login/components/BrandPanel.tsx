@@ -7,9 +7,9 @@ import {
   Globe,
   Lock,
   Activity,
-  Code,
   Users,
 } from "@/src/Components/DynamicIcons";
+
 import { authFeatures } from "@/app/login/lib/data";
 
 const stats = [
@@ -59,14 +59,14 @@ export default function BrandPanel({ isSignUp }: { isSignUp: boolean }) {
               {isSignUp ? (
                 <>
                   Build, test, and ship APIs from one{" "}
-                  <span className="bg-gradient-to-r from-[#4ADE80] to-[#FFFBF4] bg-clip-text text-transparent">
+                  <span className="bg-linear-to-r from-[#4ADE80] via-[#FFFBF4] to-[#3B82F6] bg-clip-text text-transparent">
                     beautiful workspace
                   </span>
                 </>
               ) : (
                 <>
                   Your projects, endpoints, and docs in one{" "}
-                  <span className="bg-gradient-to-r from-[#4ADE80] to-[#FFFBF4]  bg-clip-text text-transparent">
+                  <span className="bg-linear-to-r from-[#4ADE80] via-[#FFFBF4] to-[#3B82F6] bg-clip-text text-transparent">
                     focused dashboard
                   </span>
                 </>
@@ -89,10 +89,10 @@ export default function BrandPanel({ isSignUp }: { isSignUp: boolean }) {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.28, duration: 0.6 }}
-          className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#141414] to-[#0A0A0A] p-4 shadow-[0_20px_80px_-40px_rgba(0,0,0,0.9)]"
+          className="relative overflow-hidden rounded-2xl border border-white/10 bg-linear-to-br from-[#141414] to-[#0A0A0A] p-4 shadow-[0_20px_80px_-40px_rgba(0,0,0,0.9)]"
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(500px_180px_at_10%_0%,rgba(74,222,128,0.12),transparent_60%)]" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFFBF4]/20 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#FFFBF4]/20 to-transparent" />
           <div className="relative">
             <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
@@ -142,7 +142,7 @@ export default function BrandPanel({ isSignUp }: { isSignUp: boolean }) {
                 whileHover={{ y: -4, transition: { duration: 0.2 } }}
                 className="group relative overflow-hidden rounded-xl border border-white/10 bg-[#141414]/70 p-3.5 backdrop-blur-sm"
               >
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#4ADE80]/0 to-[#4ADE80]/0 transition-colors duration-300 group-hover:from-[#4ADE80]/[0.06]" />
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-[#4ADE80]/0 to-[#4ADE80]/0 transition-colors duration-300 group-hover:from-[#4ADE80]/6" />
                 <div className="relative flex items-center justify-between">
                   <div>
                     <p className="text-lg font-semibold text-[#FFFBF4]">{stat.value}</p>
@@ -179,7 +179,7 @@ export default function BrandPanel({ isSignUp }: { isSignUp: boolean }) {
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className="flex size-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-gradient-to-br from-[#D8CFBC] to-[#8A8578] text-[10px] font-semibold text-[#0A0A0A]"
+                className="flex size-8 items-center justify-center rounded-full border-2 border-[#0A0A0A] bg-linear-to-br from-[#D8CFBC] to-[#8A8578] text-[10px] font-semibold text-[#0A0A0A]"
               >
                 {String.fromCharCode(65 + i)}
               </div>

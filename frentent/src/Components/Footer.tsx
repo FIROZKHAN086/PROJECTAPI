@@ -13,8 +13,12 @@ import {
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Github01Icon, NewTwitterIcon } from "@hugeicons/core-free-icons";
-import { ArrowRight, ArrowUpRight, Brackets, Heart } from "lucide-react";
-import { CharReveal } from "@/src/lib/animations";
+import { Brackets,  Heart, ArrowRight, ArrowUpRight } from "@/src/Components/DynamicIcons";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollReveal, CharReveal } from "@/src/lib/animations";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const typePhrases = [
   "Your ideas, shipped.",

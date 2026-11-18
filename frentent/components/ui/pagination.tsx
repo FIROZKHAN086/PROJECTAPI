@@ -6,7 +6,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   MoreHorizontalIcon,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (

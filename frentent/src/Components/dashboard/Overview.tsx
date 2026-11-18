@@ -19,12 +19,10 @@ import {
   Radio,
   Key,
   ExternalLink,
-
 } from "@/src/Components/DynamicIcons";
-
 import { useProjects } from "@/src/hooks/useProjects";
 import type { Project } from "@/src/types/project";
-import { GlowCard} from "@/src/Components/dashboard/ui";
+import { GlowCard } from "@/src/Components/dashboard/ui";
 
 type DashboardProject = Project & { status?: string };
 

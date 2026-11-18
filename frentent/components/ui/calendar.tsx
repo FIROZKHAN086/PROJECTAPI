@@ -14,7 +14,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronDownIcon,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 
 function Calendar({
   className,

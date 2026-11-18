@@ -21,7 +21,7 @@ import {
   Bug,
   Lightbulb,
   HelpCircle,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { useCreateTicket } from "@/src/hooks/useSupport";
 import { toast } from "@/src/lib/toastSlice";
 

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MoveRight, Zap } from "lucide-react";
+import { MoveRight, Zap } from "@/src/Components/DynamicIcons";
 
 gsap.registerPlugin(ScrollTrigger);
 

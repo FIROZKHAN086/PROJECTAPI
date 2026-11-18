@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import {
   KeyRound,
   Copy,
@@ -9,8 +8,6 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
-  Zap,
-  Activity,
   Code2,
   Lock,
 } from "@/src/Components/DynamicIcons";

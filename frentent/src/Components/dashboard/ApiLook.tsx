@@ -23,7 +23,7 @@ import {
   Table,
   Grid,
   Activity,
-} from "lucide-react";
+} from "@/src/Components/DynamicIcons";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {

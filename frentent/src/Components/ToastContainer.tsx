@@ -9,7 +9,7 @@ import {
   initToastDispatcher,
   type ToastType,
 } from "@/src/lib/toastSlice";
-import { CheckCircle2, XCircle, Info, AlertTriangle, X } from "lucide-react";
+import { CheckCircle2, XCircle, Info, AlertTriangle, X } from "@/src/Components/DynamicIcons";
 
 const iconMap: Record<ToastType, React.ReactNode> = {
   success: <CheckCircle2 className="size-4 text-[#4ADE80]" />,
