@@ -34,16 +34,6 @@ const CODE_DATA: Record<string, string> = {
     }
   }
 }`,
-  typescript: `import { createClient } from "@projectapi/sdk";
-
-// Initialize with zero config
-const api = createClient({ apiKey: process.env.PROJECTAPI_KEY });
-
-// Typed project fetch with auto-revalidation
-export const { data, error } = await api.projects.getFeatured({
-  limit: 6,
-  tags: ["fullstack", "ai"]
-});`,
   nextjs: `// Next.js 15 Server Component
 import { ProjectCard } from "@/components/ProjectCard";
 
@@ -177,17 +167,6 @@ export default function HeroVisual() {
               }`}
             >
               Response JSON
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("typescript")}
-              className={`rounded-md px-2.5 py-1 text-xs font-mono transition-colors cursor-pointer ${
-                activeTab === "typescript"
-                  ? "bg-[#4ADE80] text-[#0A0A0A] font-bold shadow-sm"
-                  : "text-[#FFFBF4]/60 hover:text-[#FFFBF4]"
-              }`}
-            >
-              SDK Client
             </button>
             <button
               type="button"

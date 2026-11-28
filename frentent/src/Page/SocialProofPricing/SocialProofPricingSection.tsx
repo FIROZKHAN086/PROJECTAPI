@@ -88,7 +88,6 @@ export default function SocialProofPricingSection() {
       badge: "Most Popular",
       features: [
         "Unlimited projects & fields",
-        "Custom domain mapping",
         "1,000,000 edge requests / mo",
         "Sub-15ms Global Edge CDN",
         "AVIF & WebP realtime transcoding",

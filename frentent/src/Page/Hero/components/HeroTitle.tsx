@@ -26,7 +26,7 @@ export default function HeroTitle() {
               variants={wordReveal}
               className={`inline-block ${
                 word === "API."
-                  ? "text-[#4ADE80] drop-shadow-[0_0_24px_rgba(74,222,128,0.4)]"
+                  ? "text-[#4ADE80]  drop-shadow-[0_0_24px_rgba(74,222,128,0.4)]"
                   : "text-[#FFFBF4]"
               }`}
             >

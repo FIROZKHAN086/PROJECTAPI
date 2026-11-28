@@ -1,13 +1,11 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense,  useEffect, useRef,  } from "react";
 import {
   motion,
   useScroll,
   useTransform,
-  useMotionValueEvent,
   useInView,
-  AnimatePresence,
 } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAppSelector } from "@/src/lib/hooks";

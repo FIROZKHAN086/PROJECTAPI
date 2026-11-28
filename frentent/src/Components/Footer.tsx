@@ -1,15 +1,20 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Github01Icon, NewTwitterIcon } from "@hugeicons/core-free-icons";
-import { Brackets, ArrowUpRight, Heart } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollReveal, CharReveal } from "@/src/lib/animations";
-
-gsap.registerPlugin(ScrollTrigger);
+import { ArrowRight, ArrowUpRight, Brackets, Heart } from "lucide-react";
+import { CharReveal } from "@/src/lib/animations";
 
 const typePhrases = [
   "Your ideas, shipped.",
@@ -20,30 +25,62 @@ const typePhrases = [
 const footerColumns = [
   {
     title: "Product",
-    href: "/docs",
-    links: ["Features", "Pricing", "Playground", "Extensions"],
+    links: [
+      { label: "Features", href: "/docs" },
+      { label: "Pricing", href: "/docs" },
+      { label: "Playground", href: "/dashboard" },
+      { label: "Extensions", href: "/docs" },
+    ],
   },
   {
     title: "Developers",
-    href: "/docs",
-    links: ["Documentation", "API Reference", "Status", "Changelog"],
+    links: [
+      { label: "Documentation", href: "/docs" },
+      { label: "API Reference", href: "/docs" },
+      { label: "Status", href: "#status" },
+      { label: "Changelog", href: "/docs" },
+    ],
   },
   {
     title: "Company",
-    href: "/support",
-    links: ["About", "Support", "Privacy", "Terms"],
+    links: [
+      { label: "About", href: "/" },
+      { label: "Support", href: "/docs" },
+      { label: "Privacy", href: "/" },
+      { label: "Terms", href: "/" },
+    ],
   },
 ];
 
+const reveal = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0 },
+};
+
 export default function Footer() {
   const footerRef = useRef<HTMLElement | null>(null);
-  const glowRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const [display, setDisplay] = useState("");
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [deleting, setDeleting] = useState(false);
 
-  // typewriter
+  const glowX = useMotionValue(200);
+  const glowY = useMotionValue(120);
+  const cardGlow = useMotionTemplate`radial-gradient(440px circle at ${glowX}px ${glowY}px, rgba(74,222,128,0.10), transparent 68%)`;
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start end", "end end"],
+  });
+
+  const ghostY = useSpring(useTransform(scrollYProgress, [0, 1], [56, -48]), {
+    stiffness: 70,
+    damping: 22,
+  });
+  const haloY = useTransform(scrollYProgress, [0, 1], [80, -60]);
+  const haloScale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
+
   useEffect(() => {
     const phrase = typePhrases[phraseIndex];
     let timer: number | undefined;
@@ -54,11 +91,11 @@ export default function Footer() {
         46
       );
     } else if (!deleting && display.length === phrase.length) {
-      timer = window.setTimeout(() => setDeleting(true), 1800);
+      timer = window.setTimeout(() => setDeleting(true), 2000);
     } else if (deleting && display.length > 0) {
       timer = window.setTimeout(
         () => setDisplay(phrase.slice(0, display.length - 1)),
-        24
+        22
       );
     } else {
       timer = window.setTimeout(() => {
@@ -70,95 +107,18 @@ export default function Footer() {
     return () => window.clearTimeout(timer);
   }, [display, deleting, phraseIndex]);
 
-  // GSAP animations
-  useEffect(() => {
-    if (!footerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      if (glowRef.current) {
-        gsap.to(glowRef.current, {
-          yPercent: -20,
-          ease: "none",
-          scrollTrigger: {
-            trigger: footerRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
-
-      gsap.fromTo(
-        ".footer-scan",
-        { xPercent: -150 },
-        {
-          xPercent: 250,
-          duration: 7,
-          repeat: -1,
-          ease: "none",
-        }
-      );
-
-      gsap.fromTo(
-        ".footer-col",
-        { y: 36, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.09,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".footer-cols",
-            start: "top 88%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-
-      gsap.fromTo(
-        ".footer-bottom",
-        { opacity: 0, y: 14, filter: "blur(8px)" },
-        {
-          opacity: 1,
-          y: 0,
-          filter: "blur(0px)",
-          duration: 0.9,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".footer-bottom",
-            start: "top 95%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-    }, footerRef);
-
-    return () => ctx.revert();
-  }, []);
+  const handleCardMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    glowX.set(event.clientX - rect.left);
+    glowY.set(event.clientY - rect.top);
+  };
 
   return (
     <footer
       ref={footerRef}
       className="relative overflow-hidden border-t border-white/[0.06] bg-[#0A0A0A]"
     >
-      {/* parallax glow */}
-      <div
-        ref={glowRef}
-        className="pointer-events-none absolute inset-x-0 -bottom-24 h-[460px]"
-        style={{
-          background:
-            "radial-gradient(620px 320px at 50% 100%, rgba(74,222,128,0.14), transparent 68%)",
-        }}
-      />
-
-      {/* scan line */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden">
-        <div className="footer-scan h-px w-1/3 bg-gradient-to-r from-transparent via-[#4ADE80]/70 to-transparent" />
-      </div>
-
-      {/* vertical grid */}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.05]">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.04]">
         <div className="mx-auto h-full max-w-[1200px] px-6">
           <div className="grid h-full grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
@@ -168,60 +128,124 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="relative mx-auto max-w-[1200px] px-6 pb-10 pt-16">
-        {/* top */}
-        <ScrollReveal delay={0.05}>
-          <div className="mb-12 flex max-w-2xl flex-col gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.32em] text-[#4ADE80]/80">
-              {"// built for builders"}
-            </span>
-            <div className="flex min-h-[3rem] items-center gap-2 text-2xl font-semibold tracking-tight text-[#FFFBF4] md:text-3xl">
-              <span className="text-[#4ADE80]">{"$"}</span>
-              <span>
-                {display}
-                <motion.span
-                  animate={{ opacity: [1, 0, 1] }}
-                  transition={{ repeat: Infinity, duration: 0.9 }}
-                  className="ml-1 inline-block h-6 w-[3px] translate-y-1 bg-[#4ADE80] md:h-7"
-                />
+      <motion.div
+        style={reduceMotion ? undefined : { y: haloY, scale: haloScale }}
+        className="pointer-events-none absolute inset-x-0 -bottom-32 h-[460px]"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(620px_320px_at_50%_100%,rgba(74,222,128,0.13),transparent_68%)]" />
+      </motion.div>
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden">
+        {reduceMotion ? (
+          <div className="h-px w-1/2 bg-gradient-to-r from-transparent via-[#4ADE80]/60 to-transparent" />
+        ) : (
+          <motion.div
+            className="h-px w-1/3 bg-gradient-to-r from-transparent via-[#4ADE80]/70 to-transparent"
+            initial={{ x: "-120%" }}
+            animate={{ x: "320%" }}
+            transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
+          />
+        )}
+      </div>
+
+      <div className="relative mx-auto max-w-[1200px] px-6 pb-10 pt-14 sm:pt-16">
+        <motion.div
+          initial={reduceMotion ? undefined : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          onMouseMove={handleCardMove}
+          className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#141414] via-[#0F0F0F] to-[#0A0A0A] p-6 sm:p-8 lg:p-10"
+        >
+          <motion.div
+            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            style={{ background: cardGlow }}
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#4ADE80]/30 to-transparent" />
+          <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-[#3B82F6]/10 blur-3xl" />
+
+          <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0">
+              <span className="font-mono text-[11px] uppercase tracking-[0.32em] text-[#4ADE80]/80">
+                {"// built for builders"}
               </span>
+              <div className="mt-3 flex min-h-[2.75rem] items-center gap-2.5 font-space-grotesk text-2xl font-semibold tracking-tight text-[#FFFBF4] sm:text-3xl lg:text-4xl">
+                <span className="text-[#4ADE80]">$</span>
+                <span className="min-w-0 break-words">
+                  {display}
+                  <motion.span
+                    animate={reduceMotion ? undefined : { opacity: [1, 0, 1] }}
+                    transition={{ repeat: Infinity, duration: 0.9 }}
+                    className="ml-1 inline-block h-6 w-[3px] translate-y-0.5 bg-[#4ADE80] align-middle sm:h-7 lg:h-8"
+                  />
+                </span>
+              </div>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#D8CFBC]">
+                Join 10,000+ developers shipping with ProjectAPI — predictable
+                APIs, fast responses, docs that answer.
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/login?auth=signup"
+                className="group/cta inline-flex h-11 items-center gap-2 rounded-xl bg-[#FBF7F4] px-5 text-sm font-semibold text-[#0A0A0A] transition-colors duration-200 hover:bg-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/50"
+              >
+                Start building
+                <ArrowRight className="size-4 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+              </Link>
+              <Link
+                href="/docs"
+                className="group/docs inline-flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-5 text-sm font-medium text-[#D8CFBC] transition-colors duration-200 hover:border-white/20 hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
+              >
+                Read the docs
+                <ArrowUpRight className="size-4 text-[#4ADE80] transition-transform duration-200 group-hover/docs:-translate-y-0.5 group-hover/docs:translate-x-0.5" />
+              </Link>
             </div>
           </div>
-        </ScrollReveal>
+        </motion.div>
 
-        {/* columns */}
-        <div className="footer-cols grid grid-cols-2 gap-10 md:grid-cols-4">
-          {/* brand */}
-          <div className="footer-col flex flex-col gap-5 md:justify-self-start">
-            <motion.div
-              whileHover={{ scale: 1.03 }}
-              className="flex w-fit items-center gap-2.5"
+        <nav
+          aria-label="Footer"
+          className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
+        >
+          <motion.div
+            initial={reduceMotion ? undefined : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            className="col-span-2 flex flex-col gap-5 sm:col-span-3 lg:col-span-1"
+          >
+            <Link
+              href="/"
+              className="flex w-fit items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
             >
               <motion.span
-                whileHover={{ rotate: -10 }}
+                whileHover={reduceMotion ? undefined : { rotate: -8, scale: 1.04 }}
+                transition={{ type: "spring", stiffness: 260, damping: 18 }}
                 className="flex size-9 items-center justify-center rounded-xl border border-[#4ADE80]/25 bg-[#141414] text-[#4ADE80]"
               >
                 <Brackets className="size-4" />
               </motion.span>
               <CharReveal
-                text={"ProjectAPI"}
-                className="text-base font-bold tracking-tight text-[#FFFBF4]"
+                text="ProjectAPI"
+                className="font-space-grotesk text-base font-bold tracking-tight text-[#FFFBF4]"
               />
-            </motion.div>
-            <p className="max-w-[240px] text-sm leading-relaxed text-[#D8CFBC]">
+            </Link>
+            <p className="max-w-[260px] text-sm leading-relaxed text-[#D8CFBC]">
               The platform that turns your ideas into products people remember —
               with an API for everything.
             </p>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <motion.a
                 href="https://github.com"
                 target="_blank"
                 rel="noreferrer"
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.9 }}
-                className="flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#D8CFBC] transition-colors hover:text-[#FFFBF4]"
                 aria-label="GitHub"
+                whileHover={reduceMotion ? undefined : { y: -3 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+                className="flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#D8CFBC] transition-colors hover:border-[#4ADE80]/30 hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
               >
                 <HugeiconsIcon icon={Github01Icon} className="size-4" />
               </motion.a>
@@ -229,77 +253,128 @@ export default function Footer() {
                 href="https://twitter.com"
                 target="_blank"
                 rel="noreferrer"
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.9 }}
-                className="flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#D8CFBC] transition-colors hover:text-[#FFFBF4]"
                 aria-label="Twitter"
+                whileHover={reduceMotion ? undefined : { y: -3 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+                className="flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#D8CFBC] transition-colors hover:border-[#4ADE80]/30 hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
               >
                 <HugeiconsIcon icon={NewTwitterIcon} className="size-4" />
               </motion.a>
-            </div>
-          </div>
-
-          {/* link columns */}
-          {footerColumns.map((column) => (
-            <div key={column.title} className="footer-col flex flex-col gap-3">
-              <motion.a
-                href={column.href}
-                whileHover={{ x: 4 }}
-                className="group relative flex w-fit items-center gap-1 text-sm font-semibold text-[#FFFBF4]"
+              <span
+                id="status"
+                className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#8A8578]"
               >
-                {column.title}
-                <ArrowUpRight className="size-3.5 text-[#4ADE80] opacity-0 transition-opacity group-hover:opacity-100" />
-                <span className="pointer-events-none absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-[#4ADE80]/60 transition-transform duration-300 group-hover:scale-x-100" />
-              </motion.a>
-              {column.links.map((link) => (
-                <motion.a
-                  key={link}
-                  href="#"
-                  whileHover={{ x: 5 }}
-                  className="group relative w-fit text-sm text-[#D8CFBC] transition-colors hover:text-[#FFFBF4]"
-                >
-                  <span className="relative">
-                    {link}
-                    <span className="pointer-events-none absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[#4ADE80]/50 transition-transform duration-300 group-hover:scale-x-100" />
-                  </span>
-                </motion.a>
-              ))}
+                <motion.span
+                  animate={
+                    reduceMotion
+                      ? undefined
+                      : {
+                          boxShadow: [
+                            "0 0 0px rgba(74,222,128,0)",
+                            "0 0 10px rgba(74,222,128,0.55)",
+                            "0 0 0px rgba(74,222,128,0)",
+                          ],
+                        }
+                  }
+                  transition={{ duration: 2.4, repeat: Infinity }}
+                  className="size-1.5 rounded-full bg-[#4ADE80]"
+                />
+                All systems cool
+              </span>
             </div>
+          </motion.div>
+
+          {footerColumns.map((column, columnIndex) => (
+            <motion.div
+              key={column.title}
+              initial={reduceMotion ? undefined : "hidden"}
+              whileInView={reduceMotion ? undefined : "show"}
+              viewport={{ once: true, margin: "-60px" }}
+              variants={{
+                hidden: { opacity: 0 },
+                show: {
+                  opacity: 1,
+                  transition: { staggerChildren: 0.06, delayChildren: columnIndex * 0.05 },
+                },
+              }}
+              className="flex flex-col gap-3.5"
+            >
+              <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8A8578]">
+                {column.title}
+              </h3>
+              <ul className="flex flex-col gap-2.5">
+                {column.links.map((link) => (
+                  <motion.li key={link.label} variants={reveal}>
+                    <Link
+                      href={link.href}
+                      className="group/link relative inline-flex items-center gap-1.5 rounded text-sm text-[#D8CFBC] transition-colors duration-200 hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
+                    >
+                      <span className="relative">
+                        {link.label}
+                        <span className="pointer-events-none absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[#4ADE80]/60 transition-transform duration-300 group-hover/link:scale-x-100" />
+                      </span>
+                      <ArrowUpRight className="size-3 text-[#4ADE80] opacity-0 transition-all duration-200 group-hover/link:-translate-y-0.5 group-hover/link:opacity-100" />
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
           ))}
+        </nav>
+
+        <div className="pointer-events-none relative mt-14 select-none overflow-hidden" aria-hidden="true">
+          <motion.div style={reduceMotion ? undefined : { y: ghostY }}>
+            <span className="block bg-gradient-to-b from-[#FFFBF4]/[0.11] via-[#FFFBF4]/[0.05] to-transparent bg-clip-text text-center font-space-grotesk text-[clamp(3.25rem,13.5vw,10.5rem)] font-bold leading-[0.82] tracking-[-0.04em] text-transparent">
+              ProjectAPI
+            </span>
+          </motion.div>
         </div>
 
-        {/* bottom bar */}
-        <div className="footer-bottom mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-[#D8CFBC] md:flex-row">
+        <motion.div
+          initial={reduceMotion ? undefined : { opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-[#8A8578] sm:flex-row"
+        >
           <p className="flex items-center gap-1.5">
             <motion.span
-              animate={{ scale: [1, 1.18, 1] }}
-              transition={{
-                repeat: Infinity,
-                duration: 1.4,
-                ease: "easeInOut",
-              }}
+              animate={reduceMotion ? undefined : { scale: [1, 1.18, 1] }}
+              transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
               className="inline-flex"
             >
               <Heart className="size-3.5 fill-[#4ADE80] text-[#4ADE80]" />
             </motion.span>
             Crafted with vision — © 2026{" "}
-            <span className="font-semibold text-[#FFFBF4]">ProjectAPI</span>
+            <Link
+              href="/"
+              className="font-semibold text-[#FFFBF4] transition-colors hover:text-[#4ADE80] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
+            >
+              ProjectAPI
+            </Link>
           </p>
-          <div className="flex items-center gap-2">
-            <motion.span
-              animate={{
-                boxShadow: [
-                  "0 0 0px rgba(74,222,128,0)",
-                  "0 0 12px rgba(74,222,128,0.55)",
-                  "0 0 0px rgba(74,222,128,0)",
-                ],
-              }}
-              transition={{ duration: 2.4, repeat: Infinity }}
-              className="size-1.5 rounded-full bg-[#4ADE80]"
-            />
-            <span>All systems cool.</span>
+          <div className="flex items-center gap-5">
+            <Link
+              href="/"
+              className="transition-colors hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
+            >
+              Privacy
+            </Link>
+            <Link
+              href="/"
+              className="transition-colors hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
+            >
+              Terms
+            </Link>
+            <a
+              href="#status"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-[#FFFBF4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
+            >
+              <span className="size-1.5 rounded-full bg-[#4ADE80]" />
+              Status
+            </a>
           </div>
-        </div>
+        </motion.div>
       </div>
     </footer>
   );
