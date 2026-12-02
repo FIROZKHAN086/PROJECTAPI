@@ -8,6 +8,7 @@ import { useAuth } from "@/src/hooks/useAuth";
 import { ParticleField, FloatingOrbs } from "@/src/Components/animations/ParticleField";
 import BrandPanel from "./components/BrandPanel";
 import AuthForm from "./components/AuthForm";
+import ForgetPassword from "./components/ForgetPassword";
 import MobileFeatures from "./components/MobileFeatures";
 import { Shield, Sparkles } from "@/src/Components/DynamicIcons";
 
@@ -19,10 +20,12 @@ function AuthPageContent() {
   const initialAuth = searchParams.get("auth") ?? undefined;
   const nextPath = searchParams.get("next");
   const isSignUp = initialAuth === "signup";
+  const isForgotPassword = initialAuth === "forgetpassword";
   const redirectTarget = isSafePath(nextPath) ? (nextPath as string) : "/dashboard";
   const router = useRouter();
   const { user, isLoading: authLoading } = useAppSelector((s) => s.auth);
-  const { otpRequired, pendingEmail } = useAuth();
+  const { otpRequired, pendingEmail, forgotPasswordStep, forgotPasswordEmail } =
+    useAuth();
 
   useEffect(() => {
     if (!authLoading && user?.userVerified) {
@@ -137,7 +140,15 @@ function AuthPageContent() {
               <div className="mb-7">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={otpRequired ? "otp" : isSignUp ? "signup" : "login"}
+                    key={
+                      isForgotPassword
+                        ? `forgot-${forgotPasswordStep}`
+                        : otpRequired
+                          ? "otp"
+                          : isSignUp
+                            ? "signup"
+                            : "login"
+                    }
                     initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
@@ -148,30 +159,52 @@ function AuthPageContent() {
                         <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#4ADE80] opacity-70" />
                         <span className="relative inline-flex size-1.5 rounded-full bg-[#4ADE80]" />
                       </span>
-                      {otpRequired ? "Verification" : isSignUp ? "Get started" : "Welcome back"}
+                      {isForgotPassword
+                        ? "Account recovery"
+                        : otpRequired
+                          ? "Verification"
+                          : isSignUp
+                            ? "Get started"
+                            : "Welcome back"}
                     </div>
                     <h1 className="font-space-grotesk text-2xl font-semibold leading-tight text-[#FFFBF4] sm:text-[30px]">
-                      {otpRequired
-                        ? "Check your inbox"
-                        : isSignUp
-                          ? "Create your ProjectAPI account"
-                          : "Sign in to your workspace"}
+                      {isForgotPassword
+                        ? forgotPasswordStep === "email"
+                          ? "Reset your password"
+                          : forgotPasswordStep === "verify"
+                            ? "Check your inbox"
+                            : "Password updated"
+                        : otpRequired
+                          ? "Check your inbox"
+                          : isSignUp
+                            ? "Create your ProjectAPI account"
+                            : "Sign in to your workspace"}
                     </h1>
                     <p className="mt-2 text-sm leading-relaxed text-[#D8CFBC]">
-                      {otpRequired
-                        ? `Enter the 6-digit code sent to ${pendingEmail ?? "your email"} to continue.`
-                        : isSignUp
-                          ? "Set up your account and start building with a secure, fast API platform."
-                          : "Manage projects, test endpoints, and ship faster with your dashboard."}
+                      {isForgotPassword
+                        ? forgotPasswordStep === "email"
+                          ? "Enter the email linked to your account and we'll send a one-time reset code."
+                          : forgotPasswordStep === "verify"
+                            ? `Enter the 6-digit code and choose a new password for ${forgotPasswordEmail ?? "your account"}.`
+                            : "Your password has been changed. Continue to sign in with your new credentials."
+                        : otpRequired
+                          ? `Enter the 6-digit code sent to ${pendingEmail ?? "your email"} to continue.`
+                          : isSignUp
+                            ? "Set up your account and start building with a secure, fast API platform."
+                            : "Manage projects, test endpoints, and ship faster with your dashboard."}
                     </p>
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              <AuthForm isSignUp={isSignUp} redirectTarget={redirectTarget} />
+              {isForgotPassword ? (
+                <ForgetPassword />
+              ) : (
+                <AuthForm isSignUp={isSignUp} redirectTarget={redirectTarget} />
+              )}
             </div>
 
-            <MobileFeatures />
+            {!isForgotPassword && <MobileFeatures />}
           </motion.div>
         </div>
       </div>

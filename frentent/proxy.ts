@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/", "/docs", "/login", "/contact", "/about"];
+const PUBLIC_PATHS = [
+  "/",
+  "/docs",
+  "/login",
+  "/contact",
+  "/about",
+];
 
 const isPathAllowed = (pathname: string, allowed: string[]) =>
   allowed.some(

@@ -322,7 +322,7 @@ export default function PlaygroundPage() {
                   {activeTab === "Fetch" && (
                     <pre>
                       <code>
-                        <span className="text-[#FFFBF4]/50">// Standard Web Fetch API</span>{"\n"}
+                        <span className="text-[#FFFBF4]/50">{"// Standard Web Fetch API}"}</span>{"\n"}
                         <span className="text-[#4ADE80]">const</span> res ={" "}
                         <span className="text-[#4ADE80]">await</span> fetch(&quot;{selectedTemplate.endpoint}&quot;, &#123;{"\n"}
                         {"  "}headers: &#123;{"\n"}
@@ -337,7 +337,7 @@ export default function PlaygroundPage() {
                   {activeTab === "Axios" && (
                     <pre>
                       <code>
-                        <span className="text-[#FFFBF4]/50">// Axios Client Request</span>{"\n"}
+                        <span className="text-[#FFFBF4]/50">{"// Axios Client Request}"}</span>{"\n"}
                         <span className="text-[#4ADE80]">import</span> axios from &quot;axios&quot;;{"\n\n"}
                         <span className="text-[#4ADE80]">const</span> &#123; data &#125; ={" "}
                         <span className="text-[#4ADE80]">await</span> axios.{selectedTemplate.method.toLowerCase()}(&quot;{selectedTemplate.endpoint}&quot;, &#123;{"\n"}
@@ -349,7 +349,7 @@ export default function PlaygroundPage() {
                   {activeTab === "Next.js 15" && (
                     <pre>
                       <code>
-                        <span className="text-[#FFFBF4]/50">// Next.js App Router (Server Component)</span>{"\n"}
+                        <span className="text-[#FFFBF4]/50">{"// Next.js App Router (Server Component)"}</span>{"\n"}
                         <span className="text-[#4ADE80]">export default async function</span> Showcase() &#123;{"\n"}
                         {"  "}
                         <span className="text-[#4ADE80]">const</span> res ={" "}
@@ -369,7 +369,7 @@ export default function PlaygroundPage() {
                   {activeTab === "React Query" && (
                     <pre>
                       <code>
-                        <span className="text-[#FFFBF4]/50">// TanStack React Query</span>{"\n"}
+                        <span className="text-[#FFFBF4]/50">{"// TanStack React Query"}</span>{"\n"}
                         <span className="text-[#4ADE80]">import</span> &#123; useQuery &#125; from &quot;@tanstack/react-query&quot;;{"\n\n"}
                         <span className="text-[#4ADE80]">export function</span> useProjects() &#123;{"\n"}
                         {"  "}return useQuery(&#123;{"\n"}

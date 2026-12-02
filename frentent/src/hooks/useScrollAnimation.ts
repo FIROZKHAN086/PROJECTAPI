@@ -41,6 +41,7 @@ export const useParallaxScroll = (speed: number = 0.5) => {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref as RefObject<HTMLElement>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     offset: ['start end', 'end start'] as any
   });
 
@@ -77,6 +78,7 @@ export const useScrollProgress = (config: ScrollProgressConfig = {}) => {
 
   const { scrollYProgress } = useScroll({
     target: (container || targetRef) as RefObject<HTMLElement>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     offset: offset as any
   });
 
