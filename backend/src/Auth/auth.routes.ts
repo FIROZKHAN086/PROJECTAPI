@@ -7,6 +7,7 @@ import {
   getCurrentUser,
   VerifyOtp,
   NewOtpsend,
+  forgotPassword,
 } from "./auth.controller.js";
 import { authMiddleware } from "../middleware/Auth.middlewere.js";
 import { otpVerificationMiddleware } from "../middleware/otpverification.middlewere.js";
@@ -28,6 +29,11 @@ router.post(
   rateLimitMiddleware,
   otpVerificationMiddleware,
   NewOtpsend
+);
+router.post(
+  "/forgot-password",
+  rateLimitMiddleware,
+  forgotPassword
 );
 
 export default router;

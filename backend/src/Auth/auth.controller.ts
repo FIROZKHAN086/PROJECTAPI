@@ -10,6 +10,7 @@ import { getCookieOptions } from "../utils/getCookieOptions.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import { otpEmailTemplate } from "../config/otpEmail.js";
 import { welcomeEmailTemplate } from "../config/welcomeEmail.js";
+import {forgotPasswordOtpEmailTemplate} from "../config/forgetpasswordEmail.js";
 
 // Register Route
 
@@ -17,7 +18,7 @@ let pendingKey: string | undefined;
 let otpKey: string | undefined;
 
 const OTP_TTL = 5 * 60; // 5 minutes
-const OTP_COOKIE_TTL = 5 * 60 * 1000;
+const OTP_COOKIE_TTL = 5 * 60 * 1000; // 5 minutes in milliseconds
 const USER_CACHE_TTL = 15 * 60; // 15 minutes
 
 export const registerUser = async (req: Request, res: Response) => {
@@ -510,14 +511,92 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       });
     }
 
-    const currentOtp = await redis.get(otpKey);
+    const forgot_password_verification = req.cookies?.forgot_password_verification;
 
-    if (!currentOtp || currentOtp !== otp) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired OTP.",
-        code: "INVALID_OR_EXPIRED_OTP",
-      });
+    if (forgot_password_verification) {
+      try {
+        const newPassword = req.body?.newPassword ?? req.body?.password;
+
+        if (typeof newPassword !== "string") {
+          return res.status(400).json({
+            success: false,
+            message: "New password is required.",
+            code: "PASSWORD_REQUIRED",
+          });
+        }
+
+        if (newPassword.length < 8 || Buffer.byteLength(newPassword, "utf8") > 72) {
+          return res.status(400).json({
+            success: false,
+            message: "Password must be at least 8 characters and at most 72 bytes.",
+            code: "INVALID_PASSWORD",
+          });
+        }
+        const pendingData = await redis.get(pendingKey);
+
+        if (!pendingData) {
+          return res.status(400).json({
+            success: false,
+            message: "Password reset session expired. Please request a new OTP.",
+            code: "RESET_SESSION_EXPIRED",
+          });
+        }
+
+        const pendingReset = JSON.parse(pendingData) as {
+          kind?: string;
+          userId?: number;
+          email?: string;
+        };
+
+        if (!pendingReset.userId && !pendingReset.email) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid password reset session.",
+            code: "INVALID_RESET_SESSION",
+          });
+        }
+
+        const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+       const updatedUser = await prisma.user.update({
+          where: pendingReset.userId
+            ? { id: pendingReset.userId }
+            : { email: pendingReset.email },
+          data: { password: hashedPassword },
+          select: {
+            id: true,
+            OneTimeID: true,
+            email: true,
+          },
+        });
+
+        await redis.del(otpKey, pendingKey);
+
+        if (updatedUser.OneTimeID) {
+          await redis.del(`user:profile:${updatedUser.OneTimeID}`);
+        }
+        const cacheKey = `user:profile:${updatedUser.OneTimeID}`;
+    await redis.set(cacheKey, JSON.stringify(updatedUser), "EX", USER_CACHE_TTL);
+
+        res.clearCookie("forgot_password_verification", getCookieOptions());
+        res.clearCookie("token", getCookieOptions());
+
+        return res.status(200).json({
+          success: true,
+          message: "Password updated successfully. Please login with your new password.",
+        });
+
+
+
+      }catch (error) {
+        console.error("Forgot password verification failed:", error);
+        return res.status(500).json({
+          success: false,
+          message: "Unable to verify forgot password session.",
+          code: "FORGOT_PASSWORD_VERIFICATION_FAILED",
+        });
+      }
+      
     }
 
     const pendingData = await redis.get(pendingKey);
@@ -597,7 +676,7 @@ export const VerifyOtp = async (req: Request, res: Response) => {
 
     // user cache update
     const cacheKey = `user:profile:${user.OneTimeID}`;
-    await redis.set(cacheKey, JSON.stringify(user), "EX", 7 * 24 * 60 * 60);
+    await redis.set(cacheKey, JSON.stringify(user), "EX", USER_CACHE_TTL);
 
     const token = generateToken({
       id: String(user.id),
@@ -723,6 +802,112 @@ export const NewOtpsend = async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       message: "OTP generation failed",
+    });
+  }
+};
+
+
+
+// * Forgot Password Route
+
+export const forgotPassword = async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body ?? {};
+
+    if (typeof email !== "string" || !email.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required.",
+        code: "EMAIL_REQUIRED",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // find user by email
+    const user = await prisma.user.findUnique({
+      where: {
+        email: normalizedEmail,
+      },
+      select: {
+        id: true,
+        email: true,
+        OneTimeID: true,
+      },
+    });
+
+    if (!user || !user.OneTimeID) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+        code: "USER_NOT_FOUND",
+      });
+    }
+
+    // Generate OTP and prepare Redis keys matching VerifyOtp
+    const otp = await generateOtp();
+    const otpKey = `otp:${user.OneTimeID}`;
+    const pendingKey = `pending:${user.OneTimeID}`;
+
+    const pendingResetData = {
+      kind: "forgot_password" as const,
+      userId: user.id,
+      email: user.email,
+      OneTimeID: user.OneTimeID,
+    };
+
+    await Promise.all([
+      redis.set(pendingKey, JSON.stringify(pendingResetData), "EX", OTP_TTL),
+      redis.set(otpKey, otp, "EX", OTP_TTL),
+    ]);
+
+    const otpEmailHtml = forgotPasswordOtpEmailTemplate(
+      otp,
+      user.email,
+      OTP_TTL / 60
+    );
+
+    const SendOtpEmail = await sendEmail(
+      user.email,
+      "Your OTP Code for Password Reset",
+      otp,
+      otpEmailHtml
+    );
+
+    if (!SendOtpEmail) {
+      await Promise.all([redis.del(otpKey), redis.del(pendingKey)]);
+
+      return res.status(500).json({
+        success: false,
+        message: "Failed to send OTP email",
+        code: "EMAIL_DELIVERY_FAILED",
+      });
+    }
+
+    // Token for verifying OTP
+    const forgetPasswordToken = GenerateVerifyToken({
+      id: user.OneTimeID,
+    });
+
+    res.cookie("forgot_password_verification", forgetPasswordToken, {
+      ...getCookieOptions(),
+      maxAge: OTP_COOKIE_TTL,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "OTP sent to your email for password reset.",
+    });
+  } catch (error) {
+    console.error(
+      `[${new Date().toISOString()}] [ERROR] Forgot password failed:`,
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to process forgot password request.",
+      code: "FORGOT_PASSWORD_FAILED",
     });
   }
 };
