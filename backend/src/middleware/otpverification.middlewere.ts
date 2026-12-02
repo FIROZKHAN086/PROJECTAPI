@@ -17,15 +17,27 @@ export const otpVerificationMiddleware = async (
 ) => {
   try {
    
-    const token = req.cookies?.otp_verification;
+    const token1 = req.cookies?.otp_verification;
+    const token2 = req.cookies?.forgot_password_verification;
 
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: "OTP verification session expired. Please register again.",
-        code: "OTP_VERIFICATION_REQUIRED",
-      });
-    }
+    const tokenSource = token1
+  ? "otp_verification"
+  : token2
+    ? "forgot_password_verification"
+    : null;
+
+const token = token1 || token2;
+
+console.log("Token source:", tokenSource);
+console.log("Token value:", token);
+
+   if (!token || !tokenSource) {
+  return res.status(401).json({
+    success: false,
+    message: "Verification session expired. Please try again.",
+    code: "VERIFICATION_REQUIRED",
+  });
+}
 
     
     const decoded = jwt.verify(
@@ -33,6 +45,7 @@ export const otpVerificationMiddleware = async (
       process.env.JWT_SECRET!
     ) as OtpVerificationPayload;
 
+    console.log("Decoded OTP verification payload:", decoded);
     
     if (!decoded?.id || typeof decoded.id !== "string") {
       return res.status(401).json({
