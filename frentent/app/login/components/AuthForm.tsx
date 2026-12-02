@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence, Easing } from "framer-motion";
 import { Eye, EyeOff, LoaderCircle, ArrowRight, Mail, Lock, User } from "@/src/Components/DynamicIcons";
 import { useRouter } from "next/navigation";
@@ -230,12 +231,12 @@ export default function AuthForm({ isSignUp, redirectTarget }: AuthFormProps) {
         <div className="mb-1.5 flex items-center justify-between">
           <label className="text-xs font-medium text-[#D8CFBC]">Password</label>
           {!isSignUp && (
-            <button
-              type="button"
-              className="text-xs text-[#D8CFBC] hover:text-[#FFFBF4] transition-colors"
+            <Link
+              href="/login?auth=forgetpassword"
+              className="rounded text-xs text-[#D8CFBC] transition-colors hover:text-[#4ADE80] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ADE80]/40"
             >
               Forgot?
-            </button>
+            </Link>
           )}
         </div>
         <div className="relative">

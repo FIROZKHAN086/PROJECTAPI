@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAppDispatch, useAppSelector } from "@/src/lib/hooks";
-import { clearUser, verifyOtp, resendOtp } from "@/src/lib/authSlice";
+import { clearUser, verifyOtp, resendOtp, forgotPassword, resetPassword } from "@/src/lib/authSlice";
 import { apiFetch, ApiError, setStoredToken } from "@/src/lib/api";
 import type {
   AuthResponse,
@@ -8,6 +8,8 @@ import type {
   RegisterPayload,
   VerifyOtpPayload,
   OtpActionResponse,
+  ForgotPasswordPayload,
+  ResetPasswordPayload,
 } from "@/src/types/auth";
 import type { OtpErrorValue } from "@/src/lib/authSlice";
 
@@ -54,8 +56,15 @@ export function readOtpPending(): string | null {
 }
 
 export function useAuth() {
-  const { user, isLoading, isAuthenticated, otpRequired, pendingEmail } =
-    useAppSelector((state) => state.auth);
+  const {
+    user,
+    isLoading,
+    isAuthenticated,
+    otpRequired,
+    pendingEmail,
+    forgotPasswordStep,
+    forgotPasswordEmail,
+  } = useAppSelector((state) => state.auth);
 
   return {
     user,
@@ -64,6 +73,8 @@ export function useAuth() {
     isVerified: user?.userVerified === true,
     otpRequired,
     pendingEmail,
+    forgotPasswordStep,
+    forgotPasswordEmail,
   };
 }
 
@@ -106,6 +117,20 @@ export function useResendOtp() {
   const dispatch = useAppDispatch();
   return useMutation<OtpActionResponse, OtpErrorValue, void>({
     mutationFn: () => dispatch(resendOtp()).unwrap(),
+  });
+}
+
+export function useForgotPassword() {
+  const dispatch = useAppDispatch();
+  return useMutation<OtpActionResponse, OtpErrorValue, ForgotPasswordPayload>({
+    mutationFn: (payload) => dispatch(forgotPassword(payload)).unwrap(),
+  });
+}
+
+export function useResetPassword() {
+  const dispatch = useAppDispatch();
+  return useMutation<OtpActionResponse, OtpErrorValue, ResetPasswordPayload>({
+    mutationFn: (payload) => dispatch(resetPassword(payload)).unwrap(),
   });
 }
 

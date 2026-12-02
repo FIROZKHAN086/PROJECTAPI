@@ -11,7 +11,11 @@ import type {
   AuthResponse,
   VerifyOtpPayload,
   OtpActionResponse,
+  ForgotPasswordPayload,
+  ResetPasswordPayload,
 } from "@/src/types/auth";
+
+export type ForgotPasswordStep = "email" | "verify" | "done";
 
 interface AuthState {
   user: User | null;
@@ -19,6 +23,8 @@ interface AuthState {
   isAuthenticated: boolean;
   otpRequired: boolean;
   pendingEmail: string | null;
+  forgotPasswordStep: ForgotPasswordStep;
+  forgotPasswordEmail: string | null;
 }
 
 const initialState: AuthState = {
@@ -27,6 +33,8 @@ const initialState: AuthState = {
   isAuthenticated: false,
   otpRequired: false,
   pendingEmail: null,
+  forgotPasswordStep: "email",
+  forgotPasswordEmail: null,
 };
 
 interface MeResponse {
@@ -126,6 +134,50 @@ export const resendOtp = createAsyncThunk<
   }
 });
 
+export const forgotPassword = createAsyncThunk<
+  OtpActionResponse,
+  ForgotPasswordPayload,
+  { rejectValue: OtpErrorValue }
+>("auth/forgot-password", async (payload, { rejectWithValue }) => {
+  try {
+    return await apiFetch<OtpActionResponse>("/api/auth/forgot-password", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return rejectWithValue({ status: error.status, ...error.data });
+    }
+    throw error;
+  }
+});
+
+export const resetPassword = createAsyncThunk<
+  OtpActionResponse,
+  ResetPasswordPayload,
+  { rejectValue: OtpErrorValue }
+>("auth/reset-password", async (payload, { rejectWithValue }) => {
+  try {
+    return await apiFetch<OtpActionResponse>("/api/auth/verify-otp", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return rejectWithValue({ status: error.status, ...error.data });
+    }
+    throw error;
+  }
+});
+
 export const logoutUser = createAsyncThunk("auth/logout", async () => {
   setStoredToken(null);
   return apiFetch<{ success: boolean; message: string }>("/api/auth/logout", {
@@ -177,6 +229,17 @@ const authSlice = createSlice({
     cancelOtpVerification(state) {
       state.otpRequired = false;
       state.pendingEmail = null;
+    },
+    beginForgotPassword(state, action: PayloadAction<string>) {
+      state.forgotPasswordStep = "verify";
+      state.forgotPasswordEmail = action.payload;
+    },
+    setForgotPasswordStep(state, action: PayloadAction<ForgotPasswordStep>) {
+      state.forgotPasswordStep = action.payload;
+    },
+    clearForgotPassword(state) {
+      state.forgotPasswordStep = "email";
+      state.forgotPasswordEmail = null;
     },
   },
   extraReducers: (builder) => {
@@ -252,5 +315,8 @@ export const {
   clearUser,
   beginOtpVerification,
   cancelOtpVerification,
+  beginForgotPassword,
+  setForgotPasswordStep,
+  clearForgotPassword,
 } = authSlice.actions;
 export default authSlice.reducer;

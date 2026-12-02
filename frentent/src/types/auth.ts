@@ -37,6 +37,15 @@ export interface RegisterPayload {
   password: string;
 }
 
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  otp: string;
+  newPassword: string;
+}
+
 export interface ApiErrorResponse {
   success: boolean;
   message: string;
