@@ -10,7 +10,7 @@ import { getCookieOptions } from "../utils/getCookieOptions.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import { otpEmailTemplate } from "../config/otpEmail.js";
 import { welcomeEmailTemplate } from "../config/welcomeEmail.js";
-import {forgotPasswordOtpEmailTemplate} from "../config/forgetpasswordEmail.js";
+import { forgotPasswordOtpEmailTemplate } from "../config/forgetpasswordEmail.js";
 
 // Register Route
 
@@ -390,7 +390,7 @@ export const getCurrentUser = async (req: Request, res: Response) => {
         const user = JSON.parse(cachedUser);
 
         if (user?.OneTimeID === User?.OneTimeID) {
-           console.log("Returning user data from cache:", user);
+          console.log("Returning user data from cache:", user);
           return res.status(200).json({
             success: true,
             message: "User fetched successfully.",
@@ -474,12 +474,13 @@ export const getCurrentUser = async (req: Request, res: Response) => {
 };
 
 // * Verify OTP Route
+
 export const VerifyOtp = async (req: Request, res: Response) => {
   const otpUser = (req as any).otpUser;
-
   const OneTimeID = otpUser?.OneTimeID;
 
   try {
+    
     if (!OneTimeID || typeof OneTimeID !== "string") {
       return res.status(401).json({
         success: false,
@@ -488,7 +489,11 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       });
     }
 
-    const otp = typeof req.body?.otp === "string" ? req.body.otp.trim() : "";
+    
+    const otp =
+      typeof req.body?.otp === "string"
+        ? req.body.otp.trim()
+        : "";
 
     if (!/^\d{6}$/.test(otp)) {
       return res.status(400).json({
@@ -501,6 +506,7 @@ export const VerifyOtp = async (req: Request, res: Response) => {
     const otpKey = `otp:${OneTimeID}`;
     const pendingKey = `pending:${OneTimeID}`;
 
+  
     const storedOtp = await redis.get(otpKey);
 
     if (!storedOtp || storedOtp !== otp) {
@@ -511,11 +517,17 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       });
     }
 
-    const forgot_password_verification = req.cookies?.forgot_password_verification;
+    
+    // * FORGOT PASSWORD VERIFICATION
+   
 
-    if (forgot_password_verification) {
+    const forgotPasswordCookie =
+      req.cookies?.forgot_password_verification;
+
+    if (forgotPasswordCookie) {
       try {
-        const newPassword = req.body?.newPassword ?? req.body?.password;
+        const newPassword =
+          req.body?.newPassword ?? req.body?.password;
 
         if (typeof newPassword !== "string") {
           return res.status(400).json({
@@ -525,19 +537,25 @@ export const VerifyOtp = async (req: Request, res: Response) => {
           });
         }
 
-        if (newPassword.length < 8 || Buffer.byteLength(newPassword, "utf8") > 72) {
+        if (
+          newPassword.length < 8 ||
+          Buffer.byteLength(newPassword, "utf8") > 72
+        ) {
           return res.status(400).json({
             success: false,
-            message: "Password must be at least 8 characters and at most 72 bytes.",
+            message:
+              "Password must be at least 8 characters and at most 72 bytes.",
             code: "INVALID_PASSWORD",
           });
         }
+
         const pendingData = await redis.get(pendingKey);
 
         if (!pendingData) {
           return res.status(400).json({
             success: false,
-            message: "Password reset session expired. Please request a new OTP.",
+            message:
+              "Password reset session expired. Please request a new OTP.",
             code: "RESET_SESSION_EXPIRED",
           });
         }
@@ -548,7 +566,43 @@ export const VerifyOtp = async (req: Request, res: Response) => {
           email?: string;
         };
 
-        if (!pendingReset.userId && !pendingReset.email) {
+       
+        let updatedUser;
+
+        if (typeof pendingReset.userId === "number") {
+          updatedUser = await prisma.user.update({
+            where: {
+              id: pendingReset.userId,
+            },
+            data: {
+              password: await bcrypt.hash(newPassword, 12),
+            },
+            select: {
+              id: true,
+              OneTimeID: true,
+              email: true,
+            },
+          });
+        } else if (
+          typeof pendingReset.email === "string" &&
+          pendingReset.email.trim().length > 0
+        ) {
+          const email = pendingReset.email.trim();
+
+          updatedUser = await prisma.user.update({
+            where: {
+              email: email,
+            },
+            data: {
+              password: await bcrypt.hash(newPassword, 12),
+            },
+            select: {
+              id: true,
+              OneTimeID: true,
+              email: true,
+            },
+          });
+        } else {
           return res.status(400).json({
             success: false,
             message: "Invalid password reset session.",
@@ -556,48 +610,51 @@ export const VerifyOtp = async (req: Request, res: Response) => {
           });
         }
 
-        const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-       const updatedUser = await prisma.user.update({
-          where: pendingReset.userId
-            ? { id: pendingReset.userId }
-            : { email: pendingReset.email },
-          data: { password: hashedPassword },
-          select: {
-            id: true,
-            OneTimeID: true,
-            email: true,
-          },
-        });
-
+       
         await redis.del(otpKey, pendingKey);
 
+       
         if (updatedUser.OneTimeID) {
-          await redis.del(`user:profile:${updatedUser.OneTimeID}`);
-        }
-        const cacheKey = `user:profile:${updatedUser.OneTimeID}`;
-    await redis.set(cacheKey, JSON.stringify(updatedUser), "EX", USER_CACHE_TTL);
+          const cacheKey =
+            `user:profile:${updatedUser.OneTimeID}`;
 
-        res.clearCookie("forgot_password_verification", getCookieOptions());
+          await redis.set(
+            cacheKey,
+            JSON.stringify(updatedUser),
+            "EX",
+            USER_CACHE_TTL
+          );
+        }
+
+        res.clearCookie(
+          "forgot_password_verification",
+          getCookieOptions()
+        );
+
         res.clearCookie("token", getCookieOptions());
 
         return res.status(200).json({
           success: true,
-          message: "Password updated successfully. Please login with your new password.",
+          message:
+            "Password updated successfully. Please login with your new password.",
         });
+      } catch (error) {
+        console.error(
+          "Forgot password verification failed:",
+          error
+        );
 
-
-
-      }catch (error) {
-        console.error("Forgot password verification failed:", error);
         return res.status(500).json({
           success: false,
           message: "Unable to verify forgot password session.",
           code: "FORGOT_PASSWORD_VERIFICATION_FAILED",
         });
       }
-      
     }
+
+   
+    //  REGISTRATION / LOGIN OTP VERIFICATION
+    
 
     const pendingData = await redis.get(pendingKey);
 
@@ -613,13 +670,14 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       kind?: "registration" | "login";
       userId?: number;
       name?: string | null;
-      email: string;
+      email?: string;
       password?: string;
       OneTimeID?: string | null;
     };
 
-    // Registration sessions create a new user; login sessions verify the existing user.
     let user;
+
+    // 6. LOGIN OTP
     if (pendingUser.kind === "login") {
       if (typeof pendingUser.userId !== "number") {
         return res.status(400).json({
@@ -629,10 +687,13 @@ export const VerifyOtp = async (req: Request, res: Response) => {
         });
       }
 
-      const userId = pendingUser.userId;
       user = await prisma.user.update({
-        where: { id: userId },
-        data: { userVerified: true },
+        where: {
+          id: pendingUser.userId,
+        },
+        data: {
+          userVerified: true,
+        },
         select: {
           id: true,
           name: true,
@@ -644,7 +705,12 @@ export const VerifyOtp = async (req: Request, res: Response) => {
         },
       });
     } else {
-      if (!pendingUser.password) {
+      // 7. REGISTRATION OTP
+      if (
+        typeof pendingUser.email !== "string" ||
+        !pendingUser.email.trim() ||
+        !pendingUser.password
+      ) {
         return res.status(400).json({
           success: false,
           message: "Invalid registration session.",
@@ -654,8 +720,11 @@ export const VerifyOtp = async (req: Request, res: Response) => {
 
       user = await prisma.user.create({
         data: {
-          name: pendingUser.name === undefined ? null : pendingUser.name,
-          email: pendingUser.email,
+          name:
+            pendingUser.name === undefined
+              ? null
+              : pendingUser.name,
+          email: pendingUser.email.trim(),
           password: pendingUser.password,
           OneTimeID,
           userVerified: true,
@@ -672,12 +741,22 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       });
     }
 
+    
     await redis.del(otpKey, pendingKey);
 
-    // user cache update
-    const cacheKey = `user:profile:${user.OneTimeID}`;
-    await redis.set(cacheKey, JSON.stringify(user), "EX", USER_CACHE_TTL);
+    
+    if (user.OneTimeID) {
+      const cacheKey = `user:profile:${user.OneTimeID}`;
 
+      await redis.set(
+        cacheKey,
+        JSON.stringify(user),
+        "EX",
+        USER_CACHE_TTL
+      );
+    }
+
+    
     const token = generateToken({
       id: String(user.id),
       name: user.name || "",
@@ -686,16 +765,22 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       userVerified: user.userVerified,
     });
 
+   
     res.cookie("token", token, {
       ...getCookieOptions(),
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    res.clearCookie("otp_verification", getCookieOptions());
+    res.clearCookie(
+      "otp_verification",
+      getCookieOptions()
+    );
 
+    
     if (pendingUser.kind !== "login") {
       try {
-        const welcomeEmailHtml = welcomeEmailTemplate(user.name ?? undefined);
+        const welcomeEmailHtml =
+          welcomeEmailTemplate(user.name ?? undefined);
 
         await sendEmail(
           user.email,
@@ -708,9 +793,14 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       }
     }
 
-    return res.status(201).json({
+    return res.status(
+      pendingUser.kind === "login" ? 200 : 201
+    ).json({
       success: true,
-      message: "Email verified and account created successfully.",
+      message:
+        pendingUser.kind === "login"
+          ? "Login verified successfully."
+          : "Email verified and account created successfully.",
       user: {
         id: user.id,
         name: user.name,
@@ -731,18 +821,22 @@ export const VerifyOtp = async (req: Request, res: Response) => {
       success: false,
       message: "OTP verification failed. Please try again.",
       ...(process.env.NODE_ENV === "development" && {
-        error: error instanceof Error ? error.message : "Unknown error",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Unknown error",
       }),
     });
   }
 };
+
 
 // * Resend OTP Route
 export const NewOtpsend = async (req: Request, res: Response) => {
   try {
     const otpUser = (req as any).otpUser;
 
-    const {  OneTimeID } = otpUser || {};
+    const { OneTimeID } = otpUser || {};
     console.log("Resend OTP request for registration ID:", otpUser);
 
     if (!OneTimeID) {
@@ -805,8 +899,6 @@ export const NewOtpsend = async (req: Request, res: Response) => {
     });
   }
 };
-
-
 
 // * Forgot Password Route
 
