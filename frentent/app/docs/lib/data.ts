@@ -121,7 +121,7 @@ export default function Example() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await axios.get("/projects/public", {
+        const res = await axios.get("https://projectapi.firozkhan.site/api/project/public", {
           headers: {
             accesskey: "YOUR_ACCESS_KEY",
           },
@@ -235,9 +235,9 @@ export const docSections: DocSection[] = [
         kind: "endpoints",
         items: [
           {
-            method: "POST",
-            path: "/project/public",
-            description: "Get public projects (no auth required)",
+            method: "GET",
+            path: "Add a New Project",
+            description: "Fields marked are required. Make sure all required details are filled in accurately before submitting — your project will be saved to the dashboard once validation passes.",
             auth: false,
           },
         ],
@@ -257,7 +257,7 @@ export const docSections: DocSection[] = [
             type: 'string ("true" | "false")',
             required: false,
           },
-          { field: "image", type: "File (multipart)", required: false },
+          { field: "image", type: "File (singlepart)", required: false },
           { field: "customFields", type: "string (object)", required: false },
         ],
       },
@@ -340,6 +340,11 @@ export const docSections: DocSection[] = [
             label: "Server Error",
             desc: "Internal server error",
           },
+          {
+            code: "501",
+            label: "bad request",
+            desc: "The server is currently down or undergoing maintenance. Please try again shortly.",
+          },
         ],
       },
     ],
@@ -347,11 +352,7 @@ export const docSections: DocSection[] = [
 ];
 
 export const docOptimize: DocOptimizeItem[] = [
-  {
-    icon: Code2,
-    title: "Typed SDKs",
-    desc: "Generate client types for TS + JS with one flag.",
-  },
+  
   {
     icon: Pill,
     title: "Instant rollbacks",

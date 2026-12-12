@@ -405,7 +405,7 @@ export default function ScrollJourneySection() {
                       <span className="text-[#4ADE80]">HTTP/3 200 OK</span>
                     </div>
                     <p className="text-[#FFFBF4] break-all">
-                      GET https://api.projectapi.dev/v1/projects?featured=true
+                      GET https:/projectapi.firozkhan.site/projects?featured=true
                     </p>
                   </div>
 
@@ -518,8 +518,8 @@ export default function ScrollJourneySection() {
                     onClick={() =>
                       handleCopy(
                         selectedSdkTab === "nextjs"
-                          ? `// In your Next.js page or component\nexport default async function Page() {\n  const res = await fetch('https://api.projectapi.dev/v1/projects', {\n    headers: { 'Authorization': 'Bearer YOUR_API_KEY' },\n    next: { revalidate: 3600 }\n  });\n  const { data: projects } = await res.json();\n  return <ProjectsGrid items={projects} />;\n}`
-                          : `curl -X GET https://api.projectapi.dev/v1/projects \\\n  -H "Authorization: Bearer YOUR_API_KEY"`
+                          ? `// In your Next.js page or component\nexport default async function Page() {\n  const res = await fetch('https:/projectapi.firozkhan.site/projects', {\n    headers: { 'accesskey': ' YOUR_API_KEY' },\n    next: { revalidate: 3600 }\n  });\n  const { data: projects } = await res.json();\n  return <ProjectsGrid items={projects} />;\n}`
+                          : `curl -X GET https:/projectapi.firozkhan.site/projects \\\n  -H "accesskey: YOUR_API_KEY"`
                       )
                     }
                     className="flex items-center gap-1 rounded-md border border-[#FFFBF4]/20 bg-white/[0.04] px-2.5 py-1 text-xs text-[#FFFBF4] transition-colors hover:bg-white/10 cursor-pointer"
@@ -548,10 +548,10 @@ export default function ScrollJourneySection() {
                         {"  "}
                         <span className="text-[#4ADE80]">const</span> res ={" "}
                         <span className="text-[#4ADE80]">await</span> fetch(
-                        <span className="text-[#D8CFBC]">&apos;https://api.projectapi.dev/v1/projects&apos;</span>, {"{\n"}
+                        <span className="text-[#D8CFBC]">&apos;https:/projectapi.firozkhan.site/projects&apos;</span>, {"{\n"}
                         {"    "}headers: {"{ "}
-                        <span className="text-[#D8CFBC]">&apos;Authorization&apos;</span>:{" "}
-                        <span className="text-[#D8CFBC]">&apos;Bearer proj_live_sec_99a&apos;</span>
+                        <span className="text-[#D8CFBC]">&apos;accesskey&apos;</span>:{" "}
+                        <span className="text-[#D8CFBC]">&apos;proj_live_sec_99a&apos;</span>
                         {" },\n"}
                         {"    "}next: {"{ revalidate: 60 }\n"}
                         {"  }"});{"\n"}
@@ -573,7 +573,7 @@ export default function ScrollJourneySection() {
                         {"  "}return useQuery({"{ \n"}
                         {"    "}queryKey: [<span className="text-[#D8CFBC]">&apos;projects&apos;</span>],{"\n"}
                         {"    "}queryFn: () =&gt; fetch(
-                        <span className="text-[#D8CFBC]">&apos;https://api.projectapi.dev/v1/projects&apos;</span>
+                        <span className="text-[#D8CFBC]">&apos;https:/projectapi.firozkhan.site/projects&apos;</span>
                         ).then(r =&gt; r.json()){"\n"}
                         {"  }"});{"\n"}
                         {"}"}
@@ -585,7 +585,7 @@ export default function ScrollJourneySection() {
                         <span className="text-[#FFFBF4]/50">{"// src/pages/projects.astro"}</span>{"\n"}
                         <span className="text-[#4ADE80]">const</span> response ={" "}
                         <span className="text-[#4ADE80]">await</span> fetch(
-                        <span className="text-[#D8CFBC]">&apos;https://api.projectapi.dev/v1/projects&apos;</span>);{"\n"}
+                        <span className="text-[#D8CFBC]">&apos;https:/projectapi.firozkhan.site/projects&apos;</span>);{"\n"}
                         <span className="text-[#4ADE80]">const</span> {"{ data: projects }"} ={" "}
                         <span className="text-[#4ADE80]">await</span> response.json();{"\n"}
                         <span className="text-[#FFFBF4]/50">---</span>{"\n"}
@@ -597,8 +597,8 @@ export default function ScrollJourneySection() {
                     {selectedSdkTab === "curl" && (
                       <code>
                         <span className="text-[#FFFBF4]/50">{"# Direct Terminal Test"}</span>{"\n"}
-                        curl -X GET https://api.projectapi.dev/v1/projects \{"\n"}
-                        {"  "}-H &quot;Authorization: Bearer proj_live_demo_key&quot; \{"\n"}
+                        curl -X GET https:/projectapi.firozkhan.site/projects \{"\n"}
+                        {"  "}-H &quot;accesskey: Bearer proj_live_demo_key&quot; \{"\n"}
                         {"  "}-H &quot;Accept: application/json&quot;
                       </code>
                     )}

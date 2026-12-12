@@ -1,1 +1,1 @@
-export { default } from "@/src/Page/Hero/DocsPage";
+export { default } from "./DocsPage";

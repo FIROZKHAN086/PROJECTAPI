@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAppSelector } from "@/src/lib/hooks";
 
-const PUBLIC_ROUTES = ["/", "/login", "/about", "/contact", "/docs"];
+const PUBLIC_ROUTES = ["/", "/login", "/about", "/contact",   "/docs", "/cookie-policy" , "/contact"];
 
 export default function ProtectedRoute({
   children,
