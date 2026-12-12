@@ -7,6 +7,8 @@ const PUBLIC_PATHS = [
   "/login",
   "/contact",
   "/about",
+  "/cookie-policy",
+  "/contact"
 ];
 
 const isPathAllowed = (pathname: string, allowed: string[]) =>

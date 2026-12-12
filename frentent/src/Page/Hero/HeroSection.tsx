@@ -21,7 +21,6 @@ export default function HeroSection() {
         <HeroTitle />
         <HeroSubtitle />
         <HeroCTA />
-        <HeroStats />
         <HeroVisual />
         <HeroScrollHint />
       </div>

@@ -49,9 +49,9 @@ const footerColumns = [
     title: "Company",
     links: [
       { label: "About", href: "/" },
-      { label: "Support", href: "/docs" },
-      { label: "Privacy", href: "/" },
-      { label: "Terms", href: "/" },
+      { label: "Contact", href: "/contact" },
+      { label: "Privacy", href: "/cookie-policy" },
+      { label: "Cookie Policy", href: "/cookie-policy" },
     ],
   },
 ];

@@ -1,32 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import React, { useState, } from "react";
 import {
   Terminal,
   Play,
   Copy,
   Check,
-  Sparkles,
-  Zap,
-  Code2,
-  Rocket,
-  ShieldCheck,
-  CheckCircle2,
-  Layers,
-  Cpu,
-  GitBranch,
-  ArrowRight,
   RefreshCw,
-  Sliders,
 } from "@/src/Components/DynamicIcons";
-import { ScrollReveal, StaggerGrid, StaggerItem, GlowCard } from "@/src/lib/animations";
+import { ScrollReveal, } from "@/src/lib/animations";
 
 const TEMPLATES = [
   {
     id: "portfolio",
     name: "Featured Projects",
-    endpoint: "https://api.projectapi.dev/v1/projects?featured=true&limit=3",
+    endpoint: "https:/projectapi.firozkhan.site/api/project/public",
     method: "GET",
     latency: "11ms",
     response: {
@@ -70,7 +58,7 @@ const TEMPLATES = [
   {
     id: "single",
     name: "Single Project Detail",
-    endpoint: "https://api.projectapi.dev/v1/projects/ai-canvas-studio",
+    endpoint: "https:/projectapi.firozkhan.site/v1/projects/ai-canvas-studio",
     method: "GET",
     latency: "9ms",
     response: {
@@ -91,21 +79,8 @@ const TEMPLATES = [
         year: 2026,
       },
     },
-  },
-  {
-    id: "create",
-    name: "Create Project (POST)",
-    endpoint: "https://api.projectapi.dev/v1/projects",
-    method: "POST",
-    latency: "28ms",
-    response: {
-      status: "created",
-      code: 201,
-      message: "Project successfully registered and synchronized to global edge PoPs.",
-      project_id: "proj_9941a_new",
-      cdn_invalidation: "COMPLETED",
-    },
-  },
+  }
+  
 ];
 
 const SNIPPET_TABS = ["cURL", "Fetch", "Axios", "Next.js 15", "React Query"] as const;

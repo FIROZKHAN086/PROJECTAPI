@@ -1,11 +1,9 @@
 "use client";
 
-import { useRef } from "react";
 import { motion } from "framer-motion";
-import gsap from "gsap";
 import { fadeIn, EASE_OUT } from "@/src/Page/Hero/lib/variants";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, ShieldCheck, Zap } from "@/src/Components/DynamicIcons";
+import { ArrowRight, BookOpen } from "@/src/Components/DynamicIcons";
 
 export default function HeroCTA() {
   const router = useRouter();
@@ -49,18 +47,7 @@ export default function HeroCTA() {
         </motion.button>
       </div>
 
-      {/* Trust micro-banner */}
-      <div className="flex items-center gap-4 text-xs text-[#FFFBF4]/50">
-        <span className="flex items-center gap-1.5">
-          <Zap className="h-3.5 w-3.5 text-[#4ADE80]" />
-          Instant Setup (30s)
-        </span>
-        <span className="text-[#FFFBF4]/20">•</span>
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#4ADE80]" />
-          No credit card required
-        </span>
-      </div>
+      
     </motion.div>
   );
 }
