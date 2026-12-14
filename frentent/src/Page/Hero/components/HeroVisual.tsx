@@ -36,9 +36,9 @@ const CODE_DATA: Record<string, string> = {
 import { ProjectCard } from "@/components/ProjectCard";
 
 export default async function Showcase() {
-  const res = await fetch("https://projectapi.firozkhan.site/api/v1/projects", {
-    headers: { accesskey: process.env.API_KEY },
-    next: { revalidate: 60 }
+  const res = await fetch("https:/projectapi.firozkhan.site/api/project/public", {
+    headers: { 	accesskey: process.env.API_KEY },
+    next: { revalidate: 3600 }
   });
   const { data } = await res.json();
 
@@ -221,7 +221,7 @@ export default function HeroVisual() {
             <span className="rounded bg-[#4ADE80]/20 px-2 py-0.5 text-[10px] font-bold text-[#4ADE80]">
               GET
             </span>
-            <span className="truncate text-white/80">https://projectapi.firozkhan.site/api/v1/projects</span>
+            <span className="truncate">https:/projectapi.firozkhan.site/api/project/public</span>
           </div>
           <div className="flex items-center gap-4 shrink-0">
             <span className="flex items-center gap-1.5 text-[11px] text-[#4ADE80]">

@@ -283,8 +283,52 @@ export default function ScrollJourneySection() {
                       {station.title}
                     </h3>
 
-                    <p className="text-xs sm:text-sm font-medium text-[#FFFBF4]/90">
-                      {station.tagline}
+                  <div className="rounded-xl border border-[#FFFBF4]/15 bg-black/40 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#FFFBF4]">project.metrics</span>
+                      <span className="text-[10px] font-mono text-[#4ADE80]">JSON Custom</span>
+                    </div>
+                    <div className="text-[11px] font-mono text-[#FFFBF4]/70">
+                      {`{ "stars": 1420, "license": "MIT" }`}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-[#FFFBF4]/10 text-xs text-[#FFFBF4]/60">
+                  <span className="font-mono">Sync Mode: Real-time Multi-tenant</span>
+                  <span className="text-[#4ADE80] flex items-center gap-1">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Auto-validated
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {activeStationIndex === 1 && (
+              /* Station 2: Global Edge REST Engine */
+              <div className="flex-1 flex flex-col justify-between">
+                <div className="flex items-center justify-between pb-3 border-b border-[#FFFBF4]/10">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[#FFFBF4]/70">
+                    <Globe2 className="h-4 w-4 text-[#4ADE80]" />
+                    <span>Edge Network Monitor // 300+ PoPs</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={triggerLivePing}
+                    className="flex items-center gap-1.5 rounded-full border border-[#4ADE80]/40 bg-[#4ADE80]/15 px-2.5 py-1 text-[11px] font-mono text-[#4ADE80] transition-colors hover:bg-[#4ADE80]/25 cursor-pointer"
+                  >
+                    <Activity className={`h-3 w-3 ${livePingActive ? "animate-spin" : ""}`} />
+                    <span>Ping Edge ({edgeLatency}ms)</span>
+                  </button>
+                </div>
+
+                <div className="my-auto space-y-3 py-2">
+                  <div className="rounded-xl border border-[#FFFBF4]/15 bg-black/50 p-3 font-mono text-xs">
+                    <div className="flex items-center justify-between text-[#FFFBF4]/60 mb-1">
+                      <span>ENDPOINT ROUTE</span>
+                      <span className="text-[#4ADE80]">HTTP/3 200 OK</span>
+                    </div>
+                    <p className="text-[#FFFBF4] break-all">
+                      GET https:/projectapi.firozkhan.site/projects?featured=true
                     </p>
 
                     <p className="text-xs text-[#FFFBF4]/60 leading-relaxed">
@@ -304,90 +348,92 @@ export default function ScrollJourneySection() {
                     </div>
                   </div>
 
-                  {/* Interactive Embedded Widget per Station */}
-                  <div className="my-4 rounded-2xl border border-white/10 bg-black/60 p-4 flex flex-col justify-between min-h-[160px]">
-                    {index === 0 && (
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs font-mono text-[#FFFBF4]/70 pb-2 border-b border-white/10">
-                          <span className="flex items-center gap-1.5 text-[#4ADE80]">
-                            <Database className="h-3.5 w-3.5" /> Schema Live Preview
-                          </span>
-                          <span className="text-[10px] text-[#4ADE80] bg-[#4ADE80]/10 px-2 py-0.5 rounded">Synced</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="rounded-lg bg-white/5 p-2.5">
-                            <p className="text-[10px] font-mono text-white/50">model.name</p>
-                            <p className="text-xs font-bold text-white mt-0.5">ProjectHub</p>
-                          </div>
-                          <div className="rounded-lg bg-white/5 p-2.5">
-                            <p className="text-[10px] font-mono text-white/50">validation</p>
-                            <p className="text-xs font-bold text-[#4ADE80] mt-0.5">Strict TypeScript</p>
-                          </div>
-                        </div>
-                      </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        selectedSdkTab === "nextjs"
+                          ? `// In your Next.js page or component\nexport default async function Page() {\n  const res = await fetch('https:/projectapi.firozkhan.site/projects', {\n    headers: { 'accesskey': ' YOUR_API_KEY' },\n    next: { revalidate: 3600 }\n  });\n  const { data: projects } = await res.json();\n  return <ProjectsGrid items={projects} />;\n}`
+                          : `curl -X GET https:/projectapi.firozkhan.site/projects \\\n  -H "accesskey: YOUR_API_KEY"`
+                      )
+                    }
+                    className="flex items-center gap-1 rounded-md border border-[#FFFBF4]/20 bg-white/[0.04] px-2.5 py-1 text-xs text-[#FFFBF4] transition-colors hover:bg-white/10 cursor-pointer"
+                  >
+                    {copiedSnippet ? (
+                      <>
+                        <Check className="h-3 w-3 text-[#4ADE80]" />
+                        <span className="text-[#4ADE80]">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>Copy Code</span>
+                      </>
                     )}
 
-                    {index === 1 && (
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs font-mono text-[#FFFBF4]/70 pb-2 border-b border-white/10">
-                          <span className="flex items-center gap-1.5 text-[#38BDF8]">
-                            <Globe2 className="h-3.5 w-3.5" /> Edge PoP Latency
-                          </span>
-                          <button
-                            type="button"
-                            onClick={triggerLivePing}
-                            className="text-[10px] bg-[#38BDF8]/20 text-[#38BDF8] px-2 py-0.5 rounded cursor-pointer hover:bg-[#38BDF8]/30 transition-colors"
-                          >
-                            {livePingActive ? "Pinging..." : `Ping (${edgeLatency}ms)`}
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 text-center">
-                          <div className="rounded-lg bg-white/5 p-2">
-                            <p className="text-[9px] font-mono text-white/50">US EAST</p>
-                            <p className="text-xs font-bold text-[#38BDF8] mt-0.5">{edgeLatency}ms</p>
-                          </div>
-                          <div className="rounded-lg bg-white/5 p-2">
-                            <p className="text-[9px] font-mono text-white/50">EU CENTRAL</p>
-                            <p className="text-xs font-bold text-[#38BDF8] mt-0.5">18ms</p>
-                          </div>
-                        </div>
-                      </div>
+                <div className="my-auto py-2">
+                  <pre className="rounded-xl border border-[#FFFBF4]/10 bg-black/60 p-3.5 font-mono text-[11px] sm:text-xs leading-relaxed text-[#FFFBF4]/90 overflow-x-auto">
+                    {selectedSdkTab === "nextjs" && (
+                      <code>
+                        <span className="text-[#FFFBF4]/50">{"// Next.js App Router (Server Component)"}</span>{"\n"}
+                        <span className="text-[#4ADE80]">export default async function</span>{" "}
+                        <span className="text-[#FFFBF4]">Portfolio()</span> {"{\n"}
+                        {"  "}
+                        <span className="text-[#4ADE80]">const</span> res ={" "}
+                        <span className="text-[#4ADE80]">await</span> fetch(
+                        <span className="text-[#D8CFBC]">&apos;https:/projectapi.firozkhan.site/projects&apos;</span>, {"{\n"}
+                        {"    "}headers: {"{ "}
+                        <span className="text-[#D8CFBC]">&apos;accesskey&apos;</span>:{" "}
+                        <span className="text-[#D8CFBC]">&apos;proj_live_sec_99a&apos;</span>
+                        {" },\n"}
+                        {"    "}next: {"{ revalidate: 60 }\n"}
+                        {"  }"});{"\n"}
+                        {"  "}
+                        <span className="text-[#4ADE80]">const</span> {"{ data: projects }"} ={" "}
+                        <span className="text-[#4ADE80]">await</span> res.json();{"\n"}
+                        {"  "}
+                        <span className="text-[#4ADE80]">return</span> &lt;
+                        <span className="text-[#4ADE80]">ProjectShowcase</span> items={"{"}projects{"}"} /&gt;;{"\n"}
+                        {"}"}
+                      </code>
                     )}
-
-                    {index === 2 && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs font-mono text-[#FFFBF4]/70 pb-2 border-b border-white/10">
-                          <span className="flex items-center gap-1.5 text-[#F43F5E]">
-                            <ImageIcon className="h-3.5 w-3.5" /> Media Compressor
-                          </span>
-                          <span className="text-[10px] text-[#F43F5E] bg-[#F43F5E]/10 px-2 py-0.5 rounded">-85% Size</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs bg-white/5 p-2.5 rounded-lg">
-                          <span className="text-white/60">Raw PNG (3.8MB)</span>
-                          <ArrowRight className="h-3.5 w-3.5 text-white/40" />
-                          <span className="text-[#F43F5E] font-bold font-mono">AVIF (380KB)</span>
-                        </div>
-                      </div>
+                    {selectedSdkTab === "react" && (
+                      <code>
+                        <span className="text-[#FFFBF4]/50">{"// React Query Hook"}</span>{"\n"}
+                        <span className="text-[#4ADE80]">import</span> {"{ useQuery }"} from{" "}
+                        <span className="text-[#D8CFBC]">&apos;@tanstack/react-query&apos;</span>;{"\n\n"}
+                        <span className="text-[#4ADE80]">export function</span> useProjects() {"{\n"}
+                        {"  "}return useQuery({"{ \n"}
+                        {"    "}queryKey: [<span className="text-[#D8CFBC]">&apos;projects&apos;</span>],{"\n"}
+                        {"    "}queryFn: () =&gt; fetch(
+                        <span className="text-[#D8CFBC]">&apos;https:/projectapi.firozkhan.site/projects&apos;</span>
+                        ).then(r =&gt; r.json()){"\n"}
+                        {"  }"});{"\n"}
+                        {"}"}
+                      </code>
                     )}
-
-                    {index === 3 && (
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs font-mono text-[#FFFBF4]/70 pb-2 border-b border-white/10">
-                          <span className="flex items-center gap-1.5 text-[#A855F7]">
-                            <Code2 className="h-3.5 w-3.5" /> Universal SDK Snippet
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy("await fetch('https://projectapi.firozkhan.site/projects')")}
-                            className="text-[10px] bg-[#A855F7]/20 text-[#A855F7] px-2 py-0.5 rounded cursor-pointer hover:bg-[#A855F7]/30 transition-colors"
-                          >
-                            {copiedSnippet ? "Copied!" : "Copy Fetch"}
-                          </button>
-                        </div>
-                        <pre className="text-[10px] font-mono text-white/80 bg-black/40 p-2 rounded overflow-x-auto">
-                          {`const { data } = await fetchProjects();`}
-                        </pre>
-                      </div>
+                    {selectedSdkTab === "astro" && (
+                      <code>
+                        <span className="text-[#FFFBF4]/50">---</span>{"\n"}
+                        <span className="text-[#FFFBF4]/50">{"// src/pages/projects.astro"}</span>{"\n"}
+                        <span className="text-[#4ADE80]">const</span> response ={" "}
+                        <span className="text-[#4ADE80]">await</span> fetch(
+                        <span className="text-[#D8CFBC]">&apos;https:/projectapi.firozkhan.site/projects&apos;</span>);{"\n"}
+                        <span className="text-[#4ADE80]">const</span> {"{ data: projects }"} ={" "}
+                        <span className="text-[#4ADE80]">await</span> response.json();{"\n"}
+                        <span className="text-[#FFFBF4]/50">---</span>{"\n"}
+                        &lt;Layout title=&quot;Works&quot;&gt;{"\n"}
+                        {"  "}&#123;projects.map(p =&gt; &lt;ProjectCard key=&#123;p.id&#125; &#123;...p&#125; /&gt;)&#125;{"\n"}
+                        &lt;/Layout&gt;
+                      </code>
+                    )}
+                    {selectedSdkTab === "curl" && (
+                      <code>
+                        <span className="text-[#FFFBF4]/50">{"# Direct Terminal Test"}</span>{"\n"}
+                        curl -X GET https:/projectapi.firozkhan.site/projects \{"\n"}
+                        {"  "}-H &quot;accesskey: Bearer proj_live_demo_key&quot; \{"\n"}
+                        {"  "}-H &quot;Accept: application/json&quot;
+                      </code>
                     )}
                   </div>
 
