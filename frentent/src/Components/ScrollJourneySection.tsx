@@ -10,7 +10,11 @@ import {
   ChevronRight,
   ChevronLeft,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Check,
+  Copy,
+  Activity,
+  CheckCircle2
 } from "@/src/Components/DynamicIcons";
 import Lenis from "lenis";
 
@@ -95,6 +99,7 @@ export default function ScrollJourneySection() {
 
   const [activeStationIndex, setActiveStationIndex] = useState(0);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
+  const [selectedSdkTab, setSelectedSdkTab] = useState<"nextjs" | "react" | "astro" | "curl">("nextjs");
   const [livePingActive, setLivePingActive] = useState(false);
   const [edgeLatency, setEdgeLatency] = useState(12);
 
@@ -243,7 +248,7 @@ export default function ScrollJourneySection() {
           </div>
         </div>
 
-        {/* Horizontal Scroll Track Container */}
+        
         <div className="relative z-20 flex-1 flex items-center overflow-hidden my-4">
           <motion.div
             ref={horizontalTrackRef}
@@ -312,7 +317,9 @@ export default function ScrollJourneySection() {
                           <span className="flex items-center gap-1.5 text-[#4ADE80]">
                             <Database className="h-3.5 w-3.5" /> Schema Live Preview
                           </span>
-                          <span className="text-[10px] text-[#4ADE80] bg-[#4ADE80]/10 px-2 py-0.5 rounded">Synced</span>
+                          <span className="text-[10px] text-[#4ADE80] bg-[#4ADE80]/10 px-2 py-0.5 rounded flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" /> Synced
+                          </span>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div className="rounded-lg bg-white/5 p-2.5">
@@ -336,8 +343,9 @@ export default function ScrollJourneySection() {
                           <button
                             type="button"
                             onClick={triggerLivePing}
-                            className="text-[10px] bg-[#38BDF8]/20 text-[#38BDF8] px-2 py-0.5 rounded cursor-pointer hover:bg-[#38BDF8]/30 transition-colors"
+                            className="text-[10px] bg-[#38BDF8]/20 text-[#38BDF8] px-2 py-0.5 rounded cursor-pointer hover:bg-[#38BDF8]/30 transition-colors flex items-center gap-1"
                           >
+                            <Activity className={`h-3 w-3 ${livePingActive ? "animate-spin" : ""}`} />
                             {livePingActive ? "Pinging..." : `Ping (${edgeLatency}ms)`}
                           </button>
                         </div>
@@ -374,18 +382,36 @@ export default function ScrollJourneySection() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-xs font-mono text-[#FFFBF4]/70 pb-2 border-b border-white/10">
                           <span className="flex items-center gap-1.5 text-[#A855F7]">
-                            <Code2 className="h-3.5 w-3.5" /> Universal SDK Snippet
+                            <Code2 className="h-3.5 w-3.5" /> Universal SDK
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopy("await fetch('https://projectapi.firozkhan.site/projects')")}
-                            className="text-[10px] bg-[#A855F7]/20 text-[#A855F7] px-2 py-0.5 rounded cursor-pointer hover:bg-[#A855F7]/30 transition-colors"
-                          >
-                            {copiedSnippet ? "Copied!" : "Copy Fetch"}
-                          </button>
+                          <div className="flex items-center gap-1">
+                            {(["nextjs", "react", "astro", "curl"] as const).map((tab) => (
+                              <button
+                                key={tab}
+                                type="button"
+                                onClick={() => setSelectedSdkTab(tab)}
+                                className={`px-1.5 py-0.5 text-[9px] rounded font-mono uppercase cursor-pointer ${
+                                  selectedSdkTab === tab ? "bg-[#A855F7] text-white" : "bg-white/5 text-white/60 hover:text-white"
+                                }`}
+                              >
+                                {tab}
+                              </button>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => handleCopy("await fetch('https://projectapi.firozkhan.site/projects')")}
+                              className="text-[10px] bg-[#A855F7]/20 text-[#A855F7] px-2 py-0.5 rounded cursor-pointer hover:bg-[#A855F7]/30 transition-colors flex items-center gap-1"
+                            >
+                              {copiedSnippet ? <Check className="h-3 w-3 text-[#4ADE80]" /> : <Copy className="h-3 w-3" />}
+                              {copiedSnippet ? "Copied" : "Copy"}
+                            </button>
+                          </div>
                         </div>
                         <pre className="text-[10px] font-mono text-white/80 bg-black/40 p-2 rounded overflow-x-auto">
-                          {`const { data } = await fetchProjects();`}
+                          {selectedSdkTab === "nextjs" && `const res = await fetch('https://projectapi.firozkhan.site/projects');`}
+                          {selectedSdkTab === "react" && `const { data } = useQuery(['projects'], fetchProjects);`}
+                          {selectedSdkTab === "astro" && `const projects = await Astro.glob('../projects/*.md');`}
+                          {selectedSdkTab === "curl" && `curl -X GET https://projectapi.firozkhan.site/projects`}
                         </pre>
                       </div>
                     )}
