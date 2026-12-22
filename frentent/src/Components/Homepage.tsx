@@ -1,7 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
-import ScrollHUD from "@/src/Components/ScrollHUD";
+import Cursor from "@/src/Components/cursour";
 import { HeroSection } from "@/src/Page/Hero";
 import ScrollJourneySection from "@/src/Components/ScrollJourneySection";
 import FeaturesPage from "@/src/Home/FeaturesPage";
@@ -16,7 +15,8 @@ const Homepage = () => {
       suppressHydrationWarning={true}
       className="relative min-h-screen bg-[#11120D] text-[#FFFBF4] selection:bg-[#4ADE80] selection:text-[#0A0A0A]"
     >
-      
+      <Cursor />
+
       {/* 01 // Hero Vision */}
       <HeroSection />
 

@@ -1,28 +1,41 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PARTICLE_POSITIONS = Array.from({ length: 15 }, () => ({
-  left: Math.random() * 100,
-  top: Math.random() * 100,
-}));
+// Fixed initial seed values for SSR/hydration consistency
+const PARTICLE_POSITIONS = [
+  { left: 12.5, top: 45.2 },
+  { left: 35.8, top: 18.3 },
+  { left: 78.2, top: 62.1 },
+  { left: 91.4, top: 28.7 },
+  { left: 44.1, top: 83.5 },
+  { left: 19.6, top: 91.2 },
+  { left: 62.3, top: 12.8 },
+  { left: 85.9, top: 76.4 },
+  { left: 28.4, top: 38.9 },
+  { left: 53.7, top: 55.6 },
+  { left: 71.2, top: 95.1 },
+  { left: 8.9, top: 15.4 },
+  { left: 41.5, top: 68.2 },
+  { left: 96.1, top: 42.7 },
+  { left: 65.4, top: 88.9 },
+];
 
-const LINE_OPACITIES = Array.from({ length: 8 }, () => 0.3 + Math.random() * 0.2);
+const LINE_OPACITIES = [0.35, 0.42, 0.38, 0.45, 0.39, 0.48, 0.41, 0.36];
 
 export default function HeroBackground() {
   const rootRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
-
-  const particlePositions = PARTICLE_POSITIONS;
-  const lineOpacities = LINE_OPACITIES;
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const el = rootRef.current;
     const grid = gridRef.current;
     if (!el) return;
@@ -211,7 +224,7 @@ export default function HeroBackground() {
 
       {/* Dynamic particle system */}
       <div ref={particlesRef} className="absolute inset-0">
-        {particlePositions.map((pos, i) => (
+        {PARTICLE_POSITIONS.map((pos, i) => (
           <div
             key={i}
             data-particle
@@ -226,7 +239,7 @@ export default function HeroBackground() {
 
       {/* Animated lines */}
       <div className="absolute inset-0">
-        {lineOpacities.map((opacity, i) => (
+        {LINE_OPACITIES.map((opacity, i) => (
           <div
             key={i}
             data-line
